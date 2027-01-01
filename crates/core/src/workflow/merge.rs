@@ -265,11 +265,12 @@ fn in_the_way(root: &Path, changes: &[Written]) -> Vec<String> {
     let goes = |path: &Path| known.get(path) == Some(&'D');
     let mut blocked = BTreeSet::new();
     for (path, _) in known.iter().filter(|(_, status)| **status != 'D') {
+        // (HotFix) | fixing the path separator on Windows.
         let shown = |path: &Path| {
             path.strip_prefix(root)
                 .unwrap_or(path)
                 .to_string_lossy()
-                .into_owned()
+                .replace(std::path::MAIN_SEPARATOR, "/")
         };
         for parent in path
             .ancestors()
