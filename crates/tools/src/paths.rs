@@ -26,7 +26,7 @@ fn expand_home(raw: &str) -> Result<Option<PathBuf>, String> {
 }
 
 #[cfg(windows)]
-fn msys_to_windows(raw: &str) -> PathBuf {
+pub fn msys_to_windows(raw: &str) -> PathBuf {
     let bytes = raw.as_bytes();
     let is_drive_path = bytes.len() >= 2
         && bytes[0] == b'/'
@@ -41,7 +41,7 @@ fn msys_to_windows(raw: &str) -> PathBuf {
 }
 
 #[cfg(not(windows))]
-fn msys_to_windows(raw: &str) -> PathBuf {
+pub fn msys_to_windows(raw: &str) -> PathBuf {
     PathBuf::from(raw)
 }
 

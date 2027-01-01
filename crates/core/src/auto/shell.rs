@@ -253,14 +253,7 @@ impl Lexer<'_> {
             *cwd = match target {
                 None => self.context.home.map(Path::to_owned),
                 Some(word) if word.dynamic || word.glob || word.text == "-" => None,
-                Some(word) => {
-                    let path = expand_tilde(&word.text, self.context.home);
-                    if path.is_absolute() {
-                        Some(path)
-                    } else {
-                        cwd.as_ref().map(|base| base.join(path))
-                    }
-                }
+                Some(word) => place(&word.text, cwd.as_deref(), self.context.home),
             };
         }
         let empty = command.words.is_empty()
@@ -838,12 +831,19 @@ pub(super) fn assignment(text: &str) -> Option<(&str, &str)> {
     valid.then_some((name, value))
 }
 
-pub(super) fn expand_tilde(text: &str, home: Option<&Path>) -> PathBuf {
-    match (text.strip_prefix('~'), home) {
+pub(super) fn place(text: &str, cwd: Option<&Path>, home: Option<&Path>) -> Option<PathBuf> {
+    let path = match (text.strip_prefix('~'), home) {
         (Some(rest), Some(home)) if rest.is_empty() || rest.starts_with('/') => {
             home.join(rest.trim_start_matches('/'))
         }
-        _ => PathBuf::from(text),
+        // (HotFix) | fixing the /c paths of Git Bash.
+        _ => plif_tools::msys_to_windows(text),
+    };
+    // (HotFix) | fixing the paths of Git Bash that have no drive.
+    if path.has_root() {
+        Some(path)
+    } else {
+        cwd.map(|cwd| cwd.join(path))
     }
 }
 

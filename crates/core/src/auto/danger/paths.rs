@@ -13,12 +13,7 @@ impl Walk<'_> {
     }
 
     pub(super) fn forms(&self, cwd: Option<&Path>, text: &str) -> Vec<PathBuf> {
-        let path = shell::expand_tilde(text, self.ground.home.as_deref());
-        let path = if path.is_absolute() {
-            path
-        } else if let Some(cwd) = cwd {
-            cwd.join(path)
-        } else {
+        let Some(path) = shell::place(text, cwd, self.ground.home.as_deref()) else {
             return Vec::new();
         };
         let path = path.to_string_lossy().into_owned();
@@ -32,9 +27,16 @@ impl Walk<'_> {
         forms
     }
 
+    fn without_drive(&self, cwd: Option<&Path>, text: &str) -> Option<PathBuf> {
+        let path = shell::place(text, cwd, self.ground.home.as_deref())
+            .filter(|path| !path.is_absolute())?;
+        plif_tools::resolve_path(Path::new("/"), &path.to_string_lossy()).ok()
+    }
+
     pub(super) fn roots(path: &Path) -> Vec<PathBuf> {
         let mut roots = vec![path.to_owned()];
-        roots.extend(path.canonicalize().ok());
+        // (HotFix) | fixing the \\?\ paths on Windows.
+        roots.extend(dunce::canonicalize(path).ok());
         roots
     }
 
@@ -109,7 +111,10 @@ impl Walk<'_> {
     }
 
     pub(super) fn writes(&mut self, cwd: Option<&Path>, target: &Word) {
-        for path in self.forms(cwd, &target.text) {
+        let mut places = self.forms(cwd, &target.text);
+        // (HotFix) | fixing the /etc paths of Git Bash.
+        places.extend(self.without_drive(cwd, &target.text));
+        for path in places {
             if let Some(why) = self.protected(&path) {
                 let shown = self.shown(&target.text);
                 self.ask(&format!("Writes to {shown}"), why, true);

@@ -8,7 +8,9 @@ impl Walk<'_> {
             match arg.text.as_str() {
                 "-C" => {
                     if let Some(dir) = args.get(at + 1) {
-                        cwd = cwd.map(|base| base.join(&dir.text));
+                        // (HotFix) | fixing the /c paths of Git Bash.
+                        let home = self.ground.home.as_deref();
+                        cwd = cwd.and_then(|base| shell::place(&dir.text, Some(&base), home));
                     }
                     at += 2;
                 }

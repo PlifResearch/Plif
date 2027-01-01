@@ -21,7 +21,7 @@ mod write;
 
 pub use bash::{Guard, Shell, TaskNotice, Territory};
 pub use find::location as find_location;
-pub use paths::{real_path, resolve as resolve_path};
+pub use paths::{msys_to_windows, real_path, resolve as resolve_path};
 pub use preview::{call_preview, tool_verb};
 pub use scratch::{create_private_dir, scratch_dir};
 pub use toolset::{Toolset, ToolsetConfig, describe_arguments};

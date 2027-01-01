@@ -378,7 +378,6 @@ fn the_question_says_what_happens_and_why_it_stopped() {
     );
 }
 
-#[cfg(unix)]
 fn agent_scene() -> (Scene, String) {
     let mut scene = scene();
     let project = scene.ground.cwd.clone();
@@ -397,7 +396,6 @@ fn agent_scene() -> (Scene, String) {
     (scene, project.display().to_string())
 }
 
-#[cfg(unix)]
 #[test]
 fn an_agent_keeps_to_its_copy_and_its_branch() {
     let (agent, project) = agent_scene();
@@ -454,6 +452,51 @@ fn an_agent_keeps_to_its_copy_and_its_branch() {
         None,
         "the main conversation has no such limit"
     );
+}
+
+// (HotFix) | fixing the system paths of Git Bash.
+#[cfg(windows)]
+#[test]
+fn paths_of_git_bash_follow_the_same_rules() {
+    let in_git_bash = |path: &str| format!("/{}", path.replace('\\', "/").replacen(':', "", 1));
+    let scene = scene();
+    let project = in_git_bash(&scene.ground.cwd.to_string_lossy());
+    let mut failures = wrong(
+        &scene.ground,
+        &[
+            "echo x >> /etc/hosts",
+            "cd /etc && echo x >> hosts",
+            "echo x > /tmp/../etc/hosts",
+            "echo x > /c/Windows/System32/drivers/etc/hosts",
+            "cd /c/Windows && echo x > win.ini",
+            "cp a.txt '/c/Program Files/a.txt'",
+            "tar -xf a.tar -C /",
+            "dd if=a.img of=/dev/sda",
+            &format!("git -C {project} checkout notes.txt"),
+        ],
+        "ask",
+    );
+    failures.extend(wrong(
+        &scene.ground,
+        &[
+            "ls > /dev/null 2>&1",
+            "echo x > /tmp/a.txt",
+            "echo x > /c/notes/a.md",
+            "cd /c/dev && echo x > a.md",
+            &format!("cd {project} && echo x > a.md && chmod +x a.md"),
+        ],
+        "run",
+    ));
+    assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+
+    let (agent, project) = agent_scene();
+    let project = in_git_bash(&project);
+    for script in [
+        format!("echo x > {project}/notes.txt"),
+        format!("cd {project} && echo x > notes.txt"),
+    ] {
+        assert!(command(&agent.ground, &script).bounds.is_some(), "{script}");
+    }
 }
 
 #[test]

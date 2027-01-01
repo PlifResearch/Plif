@@ -3129,6 +3129,7 @@ name = "plif-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "dunce",
  "futures-util",
  "plif-config",
  "plif-protocol",

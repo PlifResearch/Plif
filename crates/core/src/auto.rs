@@ -68,7 +68,8 @@ impl Auto {
 
     pub fn created(&mut self, path: &Path) {
         self.ground.created.insert(path.to_owned());
-        self.ground.created.extend(path.canonicalize().ok());
+        // (HotFix) | fixing the \\?\ paths on Windows.
+        self.ground.created.extend(dunce::canonicalize(path).ok());
     }
 
     pub fn remember(&mut self, call: &ToolCall) {
