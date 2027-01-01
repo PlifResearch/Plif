@@ -18,13 +18,14 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Build
         run: cargo build --workspace --all-targets
       - name: Test
-        run: cargo test --workspace
+        # (HotFix) | fixing the crates skipped after the first failure.
+        run: cargo test --workspace --no-fail-fast
 
   desktop:
     name: desktop (${{ matrix.os }})
@@ -34,16 +35,34 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Linux system libraries for Tauri
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: crates/desktop/ui/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: crates/desktop
+      # (HotFix) | fixing the desktop built without its interface.
+      - name: Install interface
+        working-directory: crates/desktop/ui
+        run: npm ci
+      - name: Build interface
+        working-directory: crates/desktop/ui
+        run: npm run build
+      - name: Test interface
+        working-directory: crates/desktop/ui
+        run: npm test
       - name: Build desktop
         working-directory: crates/desktop
         run: cargo build
+      - name: Test desktop
+        working-directory: crates/desktop
+        run: cargo test --no-fail-fast

@@ -1,0 +1,2 @@
+# (HotFix) | fixing the CRLF that Windows put inside the prompts.
+* text=auto eol=lf
