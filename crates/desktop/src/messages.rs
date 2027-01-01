@@ -1,0 +1,40 @@
+pub(crate) const UNKNOWN_TOPIC: &str = "Use /help com config, memory, permissions, skills ou mcp.";
+pub(crate) const UNKNOWN_SESSION: &str = "Sessão não encontrada.";
+pub(crate) const SESSION_CLOSED: &str = "A sessão foi encerrada. Abra o projeto de novo.";
+pub(crate) const SESSION_OVERLOADED: &str = "A sessão está ocupada. Tente de novo em instantes.";
+pub(crate) const SHUTTING_DOWN: &str = "A Plif está fechando.";
+pub(crate) const TURN_RUNNING: &str = "Já há uma tarefa em andamento nesta sessão.";
+pub(crate) const NOT_CONFIGURED: &str = "Configure o provedor e a chave antes de abrir um projeto.";
+pub(crate) const UNKNOWN_PROVIDER: &str = "Provedor desconhecido.";
+pub(crate) const INVALID_MODEL: &str = "Informe um modelo válido.";
+pub(crate) const BASE_URL_REQUIRED: &str = "Informe o endereço base do provedor.";
+pub(crate) const INVALID_BASE_URL: &str =
+    "O endereço base precisa começar com http:// ou https:// e ter um servidor.";
+pub(crate) const KEY_REQUIRED: &str = "Informe a chave de API.";
+pub(crate) const KEY_REJECTED: &str = "O provedor recusou a chave";
+pub(crate) const KEY_UNCHECKED: &str =
+    "Não foi possível verificar a chave. Envie de novo para continuar sem verificar";
+pub(crate) const INVALID_PROJECT: &str = "Escolha uma pasta existente, com caminho absoluto.";
+pub(crate) const INVALID_PATH: &str = "Anexo fora do projeto ou inexistente";
+pub(crate) const UNKNOWN_SKILL: &str = "Skill inválida ou não encontrada";
+pub(crate) const INVALID_IMAGE: &str = "Imagem inválida ou grande demais.";
+pub(crate) const TOO_MANY_IMAGES: &str = "Envie no máximo 10 imagens por mensagem.";
+pub(crate) const TEXT_ONLY_MODEL: &str = "O modelo atual não lê imagens.";
+pub(crate) const EMPTY_MESSAGE: &str = "Escreva uma mensagem antes de enviar.";
+pub(crate) const INVALID_EFFORT: &str = "Nível de esforço inválido.";
+pub(crate) const UNKNOWN_APPROVAL: &str = "Esse pedido de permissão não está mais aberto.";
+pub(crate) const UNKNOWN_INTERACTION: &str = "Essa pergunta não está mais aberta.";
+pub(crate) const CONFIG_UNREADABLE: &str = "Não foi possível ler a configuração";
+pub(crate) const CONFIG_UNSAVED: &str = "Não foi possível salvar a configuração";
+pub(crate) const KEYCHAIN_UNREADABLE: &str = "Não foi possível ler o cofre de credenciais";
+pub(crate) const PROVIDER_UNAVAILABLE: &str = "Não foi possível preparar o provedor";
+pub(crate) const BACKGROUND_FAILED: &str = "Uma tarefa interna parou de forma inesperada.";
+pub(crate) const UNKNOWN_CHAT: &str = "Essa conversa não existe mais.";
+pub(crate) const CHAT_OPEN: &str = "Essa conversa já está aberta.";
+pub(crate) const CHAT_UNREADABLE: &str =
+    "Não foi possível ler essa conversa. O arquivo está danificado.";
+pub(crate) const CHAT_UNSAVED: &str = "Não foi possível salvar a conversa";
+pub(crate) const CHAT_UNDELETED: &str = "Não foi possível apagar a conversa";
+pub(crate) const EMPTY_TITLE: &str = "Dê um nome à conversa.";
+pub(crate) const UNTITLED_CHAT: &str = "Conversa sem título";
+pub(crate) const WORKFLOWS_UNAVAILABLE: &str = "Os workflows ainda não estão disponíveis.";

@@ -1,0 +1,67 @@
+[package]
+name = "plif-desktop"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+
+[workspace]
+
+[lib]
+name = "plif_desktop"
+
+[[bin]]
+name = "plif-desktop"
+path = "src/main.rs"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+anyhow = "1.0.105"
+dunce = "1.0.5"
+ignore = "0.4.35"
+plif-config = { path = "../config" }
+plif-core = { path = "../core" }
+plif-protocol = { path = "../protocol" }
+plif-provider = { path = "../provider" }
+plif-tools = { path = "../tools" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri = { version = "2.13.1", features = [] }
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-opener = "2.7.3"
+tempfile = "3.27.0"
+tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+
+[dev-dependencies]
+tauri = { version = "2.13.1", features = ["test"] }
+wiremock = "0.6.5"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+await_holding_lock = "deny"
+dbg_macro = "deny"
+expect_used = "deny"
+redundant_clone = "deny"
+todo = "deny"
+unimplemented = "deny"
+uninlined_format_args = "deny"
+unwrap_used = "deny"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

@@ -1,0 +1,1 @@
+Work in this project follows the noricode skill. Start every task from these two files, before listing or searching: @informations/ATLAS.md (where things are) and @informations/context.md (where the work stopped). Both are local, so a fresh clone may not have them.

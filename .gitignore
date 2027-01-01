@@ -1,0 +1,17 @@
+target/
+/ex/
+**/*.rs.bk
+*.pdb
+*.dSYM/
+.env
+.env.*
+!.env.example
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+/searches/
+/informations/

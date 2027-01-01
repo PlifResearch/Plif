@@ -1,0 +1,136 @@
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+}
+
+.app.with-sidebar {
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  background: var(--side);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--bar);
+  flex: none;
+  padding-inline: 10px;
+  user-select: none;
+}
+
+.bar.mac {
+  padding-inline-start: 80px;
+}
+
+.topbar {
+  padding-inline-end: 6px;
+}
+
+.work {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--stage);
+}
+
+.with-sidebar .work {
+  border-inline-start: 1px solid var(--line);
+  border-start-start-radius: var(--r-3);
+  border-end-start-radius: var(--r-3);
+}
+
+.bar-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bar-title h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--small);
+  font-weight: 500;
+}
+
+.bar-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-3);
+  font-size: var(--meta);
+  pointer-events: auto;
+}
+
+.bar-meta .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.demo-tag {
+  padding: 1px 8px;
+  border-radius: var(--r-5);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--ink-3);
+  font-size: var(--meta);
+  margin-inline-end: 4px;
+}
+
+.window-controls {
+  display: flex;
+  margin-inline-start: 6px;
+}
+
+.window-controls button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 30px;
+  border-radius: var(--r-1);
+  color: var(--ink-2);
+}
+
+.window-controls button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.window-controls .window-close:hover {
+  background: var(--bad);
+  color: var(--ground);
+}
+
+.window-controls .window-close .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.work-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 939px) {
+  .bar-meta,
+  .demo-tag {
+    display: none;
+  }
+}

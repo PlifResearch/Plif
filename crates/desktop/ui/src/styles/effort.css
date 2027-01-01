@@ -1,0 +1,194 @@
+.effort-root {
+  flex: none;
+}
+
+.effort-chip.is-plif .effort-name {
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+.effort-anchor {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(100% + 10px);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: var(--z-overlay);
+}
+
+.popover.effort-panel {
+  position: static;
+  width: min(392px, 100%);
+  padding: 14px 18px 12px;
+  border-radius: 18px;
+  pointer-events: auto;
+  font-size: var(--small);
+}
+
+.effort-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.effort-value {
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.effort-value.is-plif {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.effort-reset {
+  padding: 2px 10px;
+  border-radius: var(--r-2);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  font-size: var(--meta);
+}
+
+.effort-reset:hover,
+.effort-reset[aria-pressed='true'] {
+  background: var(--hover);
+}
+
+.effort-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-block: 10px 2px;
+  color: var(--ink-3);
+  font-size: var(--meta);
+}
+
+.effort-track {
+  position: relative;
+  height: 44px;
+  border-radius: var(--r-2);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.effort-track:active {
+  cursor: grabbing;
+}
+
+.effort-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.effort-fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.effort-canvas.no-gl {
+  display: none;
+}
+
+.effort-canvas.no-gl ~ .effort-fallback {
+  display: block;
+}
+
+.effort-fill,
+.effort-knob,
+.effort-stop {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.effort-fill {
+  left: 0;
+  width: max(14px, var(--thumb, 0px));
+  height: 26px;
+  border-radius: 7px;
+  background: radial-gradient(circle, var(--accent) 1.3px, transparent 1.7px) 0 0 / 4px 4px, var(--hover);
+}
+
+.effort-stop {
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--ink-2);
+}
+
+.effort-knob {
+  left: calc(var(--thumb, 0px) - 9px);
+  width: 18px;
+  height: 36px;
+  border-radius: 7px;
+  background: linear-gradient(160deg, var(--ink), var(--accent) 45%, var(--ink-2) 62%, var(--ink));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
+
+.effort-track[data-unset='true'] .effort-fill {
+  display: none;
+}
+
+.effort-hint {
+  min-height: 2.9em;
+  margin-block-start: 8px;
+  color: var(--ink-2);
+  font-size: var(--meta);
+  line-height: 1.45;
+}
+
+.effort-hint[data-phase='almost'],
+.effort-hint[data-phase='broke'] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.effort-cost {
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--meta);
+}
+
+.wave {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 100;
+  view-transition-name: plif-wave;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(plif-wave) {
+  z-index: 10;
+}
+
+::view-transition-old(plif-wave),
+::view-transition-new(plif-wave) {
+  animation: none;
+  mix-blend-mode: normal;
+  image-rendering: pixelated;
+}
+
+[data-wave='open']::view-transition-new(root) {
+  z-index: 2;
+  clip-path: circle(0);
+}
+
+[data-wave='close']::view-transition-old(root) {
+  z-index: 2;
+}

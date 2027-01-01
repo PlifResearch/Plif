@@ -1,0 +1,69 @@
+.panel {
+  width: var(--panel);
+  flex: none;
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--line);
+  padding: 8px 10px;
+  font-size: var(--small);
+}
+
+.panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 4px 8px 10px;
+}
+
+.panel > p {
+  padding-inline: 8px;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--r-2);
+  transition: background-color var(--time) var(--ease);
+}
+
+.file-row > .icon {
+  color: var(--ink-2);
+}
+
+.file-row:hover,
+.file-row[aria-expanded='true'] {
+  background: var(--hover);
+}
+
+.file-name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.file-name > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.file-name .quiet {
+  font-size: var(--meta);
+  white-space: pre;
+}
+
+@media (max-width: 1079px) {
+  .panel {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: var(--z-overlay);
+    width: min(var(--panel), 100%);
+    background: var(--ground);
+    box-shadow: var(--shadow);
+  }
+}

@@ -1,0 +1,32 @@
+[package]
+name = "plif-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "plif"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+dunce.workspace = true
+plif-acp.workspace = true
+plif-config.workspace = true
+plif-core.workspace = true
+plif-protocol.workspace = true
+plif-provider.workspace = true
+plif-tools.workspace = true
+plif-tui.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+agent-client-protocol.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+wiremock.workspace = true
+
+[lints]
+workspace = true

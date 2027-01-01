@@ -1,0 +1,109 @@
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 16px;
+  border-radius: var(--r-composer);
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--edge), var(--shadow-soft);
+  font-size: var(--small);
+  animation: rise var(--time) var(--ease);
+}
+
+.request > h2,
+.plan-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--small);
+}
+
+.request:focus-visible {
+  outline: 1px solid var(--edge);
+  outline-offset: 0;
+}
+
+.approval:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  outline-offset: 0;
+}
+
+.request > h2 .icon {
+  color: var(--warn);
+}
+
+.request > .output {
+  max-height: 140px;
+}
+
+.request-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  background:
+    linear-gradient(transparent, var(--raised) 70%) bottom / 100% 32px no-repeat local,
+    linear-gradient(transparent, color-mix(in srgb, var(--ink) 16%, transparent)) bottom / 100% 14px no-repeat scroll;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-3) transparent;
+}
+
+@media (max-height: 700px) {
+  .request {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .request .choice {
+    padding-block: 3px;
+  }
+}
+
+.request-scroll + .request-actions {
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--line);
+}
+
+.request-scroll fieldset + fieldset {
+  margin-block-start: 14px;
+}
+
+.request-scroll fieldset > p {
+  font-size: var(--meta);
+}
+
+.request-scroll .field {
+  width: calc(100% - 4px);
+  margin: 2px;
+}
+
+.request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.plan-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.plan-head .mono {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--meta);
+  overflow-wrap: anywhere;
+}
+
+.plan .request-scroll {
+  padding: 2px;
+}
+
+.plan-editor {
+  min-height: 200px;
+  font-family: var(--mono);
+  resize: vertical;
+}

@@ -1,0 +1,188 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 8px 8px;
+  font-size: var(--small);
+}
+
+.sidebar .bar {
+  margin-inline: -8px;
+  justify-content: flex-end;
+}
+
+.sidebar .bar.mac {
+  padding-inline-start: 80px;
+}
+
+.side-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--row);
+  padding: 4px 9px;
+  border-radius: var(--r-2);
+  color: var(--ink);
+  transition: background-color var(--time) var(--ease);
+}
+
+.side-row > .icon,
+.side-row > .morph {
+  color: var(--ink-2);
+}
+
+.side-row:hover {
+  background: var(--hover);
+}
+
+.side-row[aria-current='true'] {
+  background: var(--selected);
+}
+
+.side-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-block: 18px 8px;
+}
+
+.section-label {
+  padding: 0 9px 6px;
+  color: var(--ink-3);
+  font-size: var(--meta);
+  font-weight: 500;
+}
+
+.side-empty {
+  padding: 4px 9px;
+  color: var(--ink-3);
+  font-size: var(--meta);
+}
+
+.side-list :focus-visible {
+  outline-offset: -2px;
+}
+
+.project + .project {
+  margin-block-start: 2px;
+}
+
+.side-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.side-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.side-tools {
+  position: absolute;
+  inset-inline-end: 3px;
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.side-item:hover .side-tools,
+.side-item:focus-within .side-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.side-item:hover > .side-row,
+.side-item:focus-within > .side-row {
+  padding-inline-end: 56px;
+}
+
+.side-item:hover .side-age,
+.side-item:hover .mark,
+.side-item:focus-within .side-age,
+.side-item:focus-within .mark {
+  display: none;
+}
+
+.chats {
+  margin-block: 1px 8px;
+}
+
+.chats .side-row {
+  padding-inline-start: 35px;
+  color: color-mix(in srgb, var(--ink) 82%, var(--side));
+}
+
+.chats .side-row[aria-current='true'] {
+  color: var(--ink);
+}
+
+.chats .side-empty {
+  padding-inline-start: 35px;
+}
+
+.side-age {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--ink-2);
+  font-size: var(--meta);
+}
+
+.mark .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.mark-running {
+  color: var(--accent);
+}
+
+.mark-needs {
+  color: var(--warn);
+  font-weight: 500;
+}
+
+.mark-failed {
+  color: var(--bad);
+  font-weight: 500;
+}
+
+.side-input {
+  width: 100%;
+  height: var(--row);
+  padding: 4px 9px 4px 34px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: var(--ground);
+  font-size: var(--small);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  outline: 0;
+}
+
+.side-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--row);
+  padding-inline: 35px 4px;
+  border-radius: var(--r-2);
+  background: var(--hover);
+}
+
+.side-confirm span {
+  margin-inline-end: auto;
+}

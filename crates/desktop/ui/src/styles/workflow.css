@@ -1,0 +1,408 @@
+.flow-card {
+  padding: 12px 14px;
+  border-radius: var(--r-4);
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--edge), var(--shadow-soft);
+  font-size: var(--small);
+}
+
+.flow-card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.flow-card h3 {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--body);
+}
+
+.flow-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block: 10px 8px;
+}
+
+.flow-cells li {
+  width: 18px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--selected);
+}
+
+.flow-cells li.is-running {
+  background: radial-gradient(circle, var(--accent) 1.2px, transparent 1.6px) 0 0 / 4px 4px, var(--selected);
+  animation: march 1.4s linear infinite;
+}
+
+@keyframes march {
+  to {
+    background-position: 8px 0, 0 0;
+  }
+}
+
+.flow-cells li.is-waiting {
+  background: var(--warn);
+}
+
+.flow-cells li.is-completed {
+  background: var(--ok);
+}
+
+.flow-cells li.is-failed {
+  background: var(--bad);
+}
+
+.agent-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--ink-3);
+}
+
+.agent-mark.is-running {
+  color: var(--accent);
+}
+
+.agent-mark.is-waiting {
+  color: var(--warn);
+}
+
+.agent-mark.is-completed {
+  color: var(--ok);
+}
+
+.agent-mark.is-failed {
+  color: var(--bad);
+}
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 4px var(--gutter) 0;
+}
+
+.flow-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.flow-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.flow-head h2 {
+  font-family: var(--display);
+  font-size: var(--title);
+  font-weight: 600;
+}
+
+.flow-head p {
+  font-size: var(--small);
+}
+
+.flow-back .icon {
+  rotate: 180deg;
+}
+
+.flow-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 10px 0 10px 42px;
+  color: var(--ink-2);
+  font-size: var(--meta);
+}
+
+.flow-totals .is-waiting {
+  color: var(--warn);
+}
+
+.flow-totals .is-failed {
+  color: var(--bad);
+}
+
+.flow-body {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+
+.flow-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 6px 6px 24px;
+  outline-offset: -2px;
+}
+
+.flow-lead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--small);
+}
+
+.flow-source {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.orb {
+  display: inline-block;
+}
+
+.orb.no-gl {
+  border-radius: 50%;
+  background: conic-gradient(from 40deg, var(--ink-2), var(--ink), var(--accent), var(--ink-3), var(--ink-2));
+}
+
+.flow-phases {
+  list-style: none;
+  margin: 0 0 0 23px;
+  padding: 0;
+}
+
+.flow-phases > li {
+  position: relative;
+  padding: 18px 0 4px 26px;
+  border-inline-start: 2px dotted var(--edge);
+}
+
+.flow-phases > li:last-child {
+  border-color: transparent;
+}
+
+.flow-phases > li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 22px;
+  inset-inline-start: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--selected);
+  box-shadow: 0 0 0 4px var(--stage-flat, var(--ground));
+}
+
+.flow-phases > li.is-running::before {
+  background: var(--accent);
+}
+
+.flow-phases > li.is-completed::before {
+  background: var(--ok);
+}
+
+.flow-phases > li.is-failed::before {
+  background: var(--bad);
+}
+
+.flow-phases h3 {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-block-end: 10px;
+}
+
+.flow-phases h3 span {
+  font-weight: 400;
+  font-size: var(--meta);
+}
+
+.flow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+}
+
+.flow[data-density='solo'] .flow-grid {
+  grid-template-columns: minmax(0, 460px);
+}
+
+.flow[data-density='many'] .flow-grid {
+  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+  gap: 8px;
+}
+
+.agent-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: var(--r-3);
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--edge), var(--shadow-soft);
+  font-size: var(--small);
+  line-height: 1.4;
+  transition: box-shadow var(--time) var(--ease), background-color var(--time) var(--ease);
+}
+
+.agent-card:hover,
+.agent-card[aria-pressed='true'] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent), var(--shadow-soft);
+}
+
+.agent-card.is-born::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle, var(--accent) 1.4px, transparent 1.9px) 0 0 / 5px 5px;
+  opacity: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(105deg, transparent 20%, #000 45%, transparent 70%);
+  mask-size: 300% 100%;
+  animation: materialize 620ms var(--ease) var(--born-delay, 0ms) 1;
+}
+
+@keyframes materialize {
+  from {
+    opacity: 0.9;
+    mask-position: 100% 0;
+  }
+  to {
+    opacity: 0.2;
+    mask-position: 0 0;
+  }
+}
+
+.agent-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.agent-time,
+.agent-foot {
+  color: var(--ink-3);
+  font-size: var(--meta);
+}
+
+.agent-task,
+.agent-now {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.agent-task {
+  color: var(--ink-2);
+}
+
+.agent-now {
+  min-height: 1.4em;
+  -webkit-line-clamp: 1;
+}
+
+.agent-card.is-waiting .agent-now {
+  color: var(--warn);
+}
+
+.agent-card.is-failed .agent-now {
+  color: var(--bad);
+}
+
+.agent-card.is-queued {
+  opacity: 0.72;
+}
+
+.agent-foot {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.agent-branch {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--mono);
+}
+
+.flow[data-density='many'] .agent-task,
+.flow[data-density='many'] .agent-branch {
+  display: none;
+}
+
+.agent-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 300px;
+  flex: none;
+  overflow-y: auto;
+  margin-block-end: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-4);
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--edge), var(--shadow);
+  font-size: var(--small);
+  animation: rise var(--time) var(--ease);
+}
+
+.agent-detail header {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: space-between;
+}
+
+.agent-detail h3 {
+  font-size: var(--body);
+}
+
+.agent-detail h4 {
+  margin-block-start: 10px;
+  color: var(--ink-3);
+  font-size: var(--meta);
+}
+
+.agent-facts {
+  align-self: stretch;
+  margin-block: 12px;
+  font-size: var(--meta);
+}
+
+.agent-facts div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.agent-facts dt {
+  color: var(--ink-2);
+}
+
+@media (max-width: 1099px) {
+  .agent-detail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: var(--z-overlay);
+  }
+}
