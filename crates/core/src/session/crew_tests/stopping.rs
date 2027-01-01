@@ -1,25 +1,44 @@
+use std::time::Instant;
+
 use super::*;
 
-fn alive(pid: &str) -> bool {
-    std::fs::read_to_string(format!("/proc/{}/stat", pid.trim()))
-        .is_ok_and(|stat| !stat.contains(") Z "))
-}
+const SILENCE: Duration = Duration::from_secs(2);
+const TIME_TO_DIE: Duration = Duration::from_secs(8);
 
-async fn gone(pid: &str) -> bool {
-    for _ in 0..50 {
-        if !alive(pid) {
+// (HotFix) | fixing the /proc check, which only Linux has.
+async fn alive(pulse: &Path) -> bool {
+    let beats = || std::fs::metadata(pulse).map_or(0, |file| file.len());
+    let (before, started) = (beats(), Instant::now());
+    while started.elapsed() < SILENCE {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        if beats() > before {
             return true;
         }
-        tokio::time::sleep(Duration::from_millis(100)).await;
     }
     false
 }
 
-fn busy_agents(pids: &std::path::Path) -> Cast {
+async fn gone(pulse: &Path) -> bool {
+    let started = Instant::now();
+    while started.elapsed() < TIME_TO_DIE {
+        if !alive(pulse).await {
+            return true;
+        }
+    }
+    false
+}
+
+async fn both_gone(one: &Path, two: &Path) -> bool {
+    let (one, two) = tokio::join!(gone(one), gone(two));
+    one && two
+}
+
+fn busy_agents(pulses: &Path) -> Cast {
+    // (HotFix) | fixing the Windows path inside a bash command.
+    let pulses = pulses.display().to_string().replace('\\', "/");
     let note = |name: &str| {
         format!(
-            "echo work > {name}.txt; sleep 300 & echo $! > {}/{name}; wait",
-            pids.display()
+            "echo work > {name}.txt; (while sleep 0.1; do echo >> '{pulses}/{name}'; done) & wait"
         )
     };
     Cast::default()
@@ -58,12 +77,11 @@ fn busy_agents(pids: &std::path::Path) -> Cast {
         .agent("a2", text_reply("Waiting for the task."))
 }
 
-async fn pid(folder: &std::path::Path, name: &str) -> String {
+async fn pulse(folder: &Path, name: &str) -> PathBuf {
+    let pulse = folder.join(name);
     for _ in 0..200 {
-        if let Ok(pid) = std::fs::read_to_string(folder.join(name))
-            && !pid.trim().is_empty()
-        {
-            return pid;
+        if pulse.exists() {
+            return pulse;
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
@@ -72,8 +90,8 @@ async fn pid(folder: &std::path::Path, name: &str) -> String {
 
 #[tokio::test]
 async fn an_interruption_stops_every_agent_with_its_processes_and_keeps_the_work() {
-    let pids = tempfile::tempdir().unwrap();
-    let cast = busy_agents(pids.path())
+    let pulses = tempfile::tempdir().unwrap();
+    let cast = busy_agents(pulses.path())
         .main(
             &["Go on with the first one."],
             call(
@@ -86,8 +104,8 @@ async fn an_interruption_stops_every_agent_with_its_processes_and_keeps_the_work
         .agent("a1", text_reply("Whole now."));
     let mut stage = Stage::open(Project::with(&[("a.txt", "a\n")]), cast).await;
     say(&stage.handle, "Go.").await;
-    let one = pid(pids.path(), "one").await;
-    let two = pid(pids.path(), "two").await;
+    let one = pulse(pulses.path(), "one").await;
+    let two = pulse(pulses.path(), "two").await;
     stage
         .until(|event| {
             matches!(
@@ -106,7 +124,7 @@ async fn an_interruption_stops_every_agent_with_its_processes_and_keeps_the_work
     let picture = stage.last_picture();
     assert_eq!(picture.status, WorkflowStatus::Stopped);
     assert!(is(picture, "a1", AgentStatus::Stopped) && is(picture, "a2", AgentStatus::Stopped));
-    assert!(gone(&one).await && gone(&two).await);
+    assert!(both_gone(&one, &two).await);
     let before = bodies(&stage.server).await.len();
     tokio::time::sleep(Duration::from_millis(600)).await;
     assert_eq!(
@@ -143,11 +161,15 @@ async fn an_interruption_stops_every_agent_with_its_processes_and_keeps_the_work
 
 #[tokio::test]
 async fn closing_the_session_ends_the_agents_and_the_next_one_tells_what_was_kept() {
-    let pids = tempfile::tempdir().unwrap();
-    let stage = Stage::open(Project::with(&[("a.txt", "a\n")]), busy_agents(pids.path())).await;
+    let pulses = tempfile::tempdir().unwrap();
+    let stage = Stage::open(
+        Project::with(&[("a.txt", "a\n")]),
+        busy_agents(pulses.path()),
+    )
+    .await;
     say(&stage.handle, "Go.").await;
-    let one = pid(pids.path(), "one").await;
-    let two = pid(pids.path(), "two").await;
+    let one = pulse(pulses.path(), "one").await;
+    let two = pulse(pulses.path(), "two").await;
 
     let started = std::time::Instant::now();
     let kept = stage.handle.into_history().await.unwrap();
@@ -157,7 +179,7 @@ async fn closing_the_session_ends_the_agents_and_the_next_one_tells_what_was_kep
         "{:?}",
         started.elapsed()
     );
-    assert!(!alive(&one) && !alive(&two));
+    assert!(!alive(&one).await && !alive(&two).await);
     assert_eq!(kept.kept_work().len(), 2);
     let mut next = launch(
         Interface::Terminal,
@@ -178,28 +200,32 @@ async fn closing_the_session_ends_the_agents_and_the_next_one_tells_what_was_kep
 
 #[tokio::test]
 async fn a_session_that_is_dropped_takes_its_agents_with_it() {
-    let pids = tempfile::tempdir().unwrap();
-    let stage = Stage::open(Project::with(&[("a.txt", "a\n")]), busy_agents(pids.path())).await;
+    let pulses = tempfile::tempdir().unwrap();
+    let stage = Stage::open(
+        Project::with(&[("a.txt", "a\n")]),
+        busy_agents(pulses.path()),
+    )
+    .await;
     say(&stage.handle, "Go.").await;
-    let one = pid(pids.path(), "one").await;
-    let two = pid(pids.path(), "two").await;
+    let one = pulse(pulses.path(), "one").await;
+    let two = pulse(pulses.path(), "two").await;
 
     stage.handle.task.abort();
 
-    assert!(gone(&one).await && gone(&two).await);
+    assert!(both_gone(&one, &two).await);
 }
 
 #[tokio::test]
 async fn the_user_stops_one_agent_and_the_main_hears_about_it() {
-    let pids = tempfile::tempdir().unwrap();
-    let cast = busy_agents(pids.path()).main(
+    let pulses = tempfile::tempdir().unwrap();
+    let cast = busy_agents(pulses.path()).main(
         &["The user stopped an agent: a1 (One)"],
         text_reply("Noted."),
     );
     let mut stage = Stage::open(Project::with(&[("a.txt", "a\n")]), cast).await;
     say(&stage.handle, "Go.").await;
-    let one = pid(pids.path(), "one").await;
-    let two = pid(pids.path(), "two").await;
+    let one = pulse(pulses.path(), "one").await;
+    let two = pulse(pulses.path(), "two").await;
 
     stage
         .handle
@@ -214,23 +240,27 @@ async fn the_user_stops_one_agent_and_the_main_hears_about_it() {
     stage
         .until(|event| matches!(event, Event::TextDelta(text) if text == "Noted."))
         .await;
-    assert!(gone(&one).await && alive(&two));
+    assert!(gone(&one).await && alive(&two).await);
     stage
         .until_the_picture(|picture| {
             is(picture, "a1", AgentStatus::Stopped) && is(picture, "a2", AgentStatus::Running)
         })
         .await;
     stage.handle.shutdown().await;
-    assert!(!alive(&two));
+    assert!(!alive(&two).await);
 }
 
 #[tokio::test]
 async fn read_only_stops_the_agents_that_edit() {
-    let pids = tempfile::tempdir().unwrap();
-    let mut stage = Stage::open(Project::with(&[("a.txt", "a\n")]), busy_agents(pids.path())).await;
+    let pulses = tempfile::tempdir().unwrap();
+    let mut stage = Stage::open(
+        Project::with(&[("a.txt", "a\n")]),
+        busy_agents(pulses.path()),
+    )
+    .await;
     say(&stage.handle, "Go.").await;
-    let one = pid(pids.path(), "one").await;
-    let two = pid(pids.path(), "two").await;
+    let one = pulse(pulses.path(), "one").await;
+    let two = pulse(pulses.path(), "two").await;
     stage
         .until(|event| {
             matches!(
@@ -251,7 +281,7 @@ async fn read_only_stops_the_agents_that_edit() {
         .unwrap();
 
     assert_eq!(stage.until_everyone_rests().await, TurnOutcome::Interrupted);
-    assert!(gone(&one).await && gone(&two).await);
+    assert!(both_gone(&one, &two).await);
     stage.run("And now?").await;
     let asked = stage.asked_by("main").await.pop().unwrap();
     assert!(

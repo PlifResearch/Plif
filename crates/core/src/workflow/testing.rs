@@ -12,7 +12,8 @@ pub(crate) struct Project {
 impl Project {
     pub(crate) fn empty() -> Self {
         let dir = tempfile::tempdir().unwrap();
-        let place = dir.path().canonicalize().unwrap();
+        // (HotFix) | fixing the \\?\ paths that git refuses.
+        let place = dunce::canonicalize(dir.path()).unwrap();
         let root = place.join("project");
         std::fs::create_dir(&root).unwrap();
         Self {
@@ -25,6 +26,8 @@ impl Project {
     pub(crate) fn with(files: &[(&str, &str)]) -> Self {
         let project = Self::empty();
         project.git(&["init", "--quiet", "--initial-branch=main"]);
+        // (HotFix) | fixing the CRLF that git writes on Windows.
+        project.git(&["config", "core.autocrlf", "false"]);
         for (name, content) in files {
             project.write(name, content);
         }

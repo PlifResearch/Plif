@@ -80,7 +80,8 @@ fn a_long_report_is_cut_and_the_whole_of_it_is_in_a_file() {
     );
 
     assert!(news.text.chars().count() < REPORT_CHARS + 600);
-    let path = folder.path().join("agents/a1-0.md");
+    // (HotFix) | fixing the path separator on Windows.
+    let path = folder.path().join("agents").join("a1-0.md");
     assert!(
         news.text.contains(&path.display().to_string()),
         "{}",
