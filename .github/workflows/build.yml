@@ -23,6 +23,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build
         run: cargo build --workspace --all-targets
+      - name: Precise timers
+        # (HotFix) | fixing the late timers of the macOS runner.
+        if: runner.os == 'macOS'
+        run: sudo sysctl -w kern.timer.coalescing_enabled=0
       - name: Test
         # (HotFix) | fixing the crates skipped after the first failure.
         run: cargo test --workspace --no-fail-fast
