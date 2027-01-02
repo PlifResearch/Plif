@@ -1,3 +1,4 @@
+mod builtin_skills;
 mod config;
 mod provider;
 mod secrets;

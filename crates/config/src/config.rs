@@ -203,7 +203,9 @@ pub struct PlifHome {
 impl PlifHome {
     pub fn locate() -> Result<Self> {
         let home = std::env::home_dir().context("cannot find the home directory")?;
-        Ok(Self::at(home.join(".plif")))
+        let plif = Self::at(home.join(".plif"));
+        plif.install_built_in_skills()?;
+        Ok(plif)
     }
 
     pub fn at(root: PathBuf) -> Self {

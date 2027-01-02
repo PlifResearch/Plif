@@ -1,0 +1,5 @@
+[skill]
+name = "Chrome remote"
+version = "1.0.0"
+startup = "SKILL.md"
+description = "Use a Chromium browser: the user's own browser once they allow it, a dedicated profile, or headless. Stays within the request."

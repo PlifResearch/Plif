@@ -1,0 +1,5 @@
+[skill]
+name = "Developing kit"
+version = "1.0.0"
+startup = "SKILL.md"
+description = "How to build and change software: official generators, lean folders, comments only for hotfixes and non-obvious facts, checks, plans."
