@@ -92,7 +92,7 @@ pub(crate) fn always_useful() -> impl Iterator<Item = (&'static str, &'static st
 pub(crate) fn spec() -> ToolSpec {
     ToolSpec {
         name: "plif_help".into(),
-        description: "Open one of Plif's own guides, or the entry of one error code: how Plif works, what a failure means, and how to get this kind of work right. The list at the end of your instructions says when each guide helps. It never shows the user's files, settings or secrets.".into(),
+        description: "Open one of Plif's own guides, or the entry of one error code: how Plif works, what a failure means, how to do one kind of work well. The Guides list in your instructions says when to open each one. It never shows the user's files, settings or secrets.".into(),
         parameters: json!({
             "type":"object",
             "properties":{"topic":{"type":"string","description":"The name of a guide, such as editing, or an error code, such as TEXT_NOT_FOUND."}},

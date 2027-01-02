@@ -20,7 +20,7 @@ pub(crate) struct Input {
 pub(crate) fn spec() -> ToolSpec {
     ToolSpec {
         name: "ls".into(),
-        description: "Portable ls -la of one directory, hidden entries included, sorted by name. Shows type, permissions or attributes, bytes and UTC modification time. Not recursive: use find to locate a file by name.".into(),
+        description: "List one directory like ls -la, hidden and ignored entries included, sorted by name: type, permissions or attributes, bytes, UTC modification time. Not recursive: find locates a file by name.".into(),
         parameters: json!({
             "type":"object",
             "properties":{

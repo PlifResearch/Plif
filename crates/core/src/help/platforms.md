@@ -8,7 +8,7 @@
 | `bash (...)` | Linux, macOS | bash |
 | `Git Bash (...)` | Windows with Git installed | bash, with the programs of Windows behind it |
 | `sh (...)` | a system without bash, such as Alpine | plain sh: no `[[ ]]`, no arrays, no `set -o pipefail` in old versions |
-| `PowerShell (...)` | Windows without Git Bash | PowerShell |
+| `PowerShell (...)` | Windows without Git Bash | PowerShell: version 7 when the path ends in `pwsh.exe`, version 5 when it is `powershell.exe` |
 
 ## PowerShell in place of bash
 | bash | PowerShell |
@@ -22,31 +22,32 @@
 | `curl URL` | `curl.exe URL`. In version 5, `curl` is the name of something else |
 
 - Double quotes inside an argument of a program are often lost in version 5. Put the text into a file and pass the file.
-- `>` in version 5 writes UTF-16, which other programs do not read. Use `Set-Content -Encoding utf8`, or better the `write` tool.
+- `>` in version 5 writes UTF-16, which many programs do not read. Use `Set-Content -Encoding utf8`, or better the `write` tool.
 - Auto looks for `Remove-Item`, `del` and similar names, and knows bash much better than PowerShell. So check a destructive command yourself, with `-WhatIf` first.
+
+## Windows and macOS
+- There is no guard, see the sandbox guide.
+- Capital letters in file names do not count: `Readme.md` and `README.md` are one file. A rename that changes only them is refused, because the target seems to exist. In Auto, `git mv` does it.
 
 ## Windows
 - **Paths:** file tools take `src/app.ts` with `/` on every system. In JSON a backslash is written twice: `"C:\\work\\app"`.
-- **Long or strange names:** `aux`, `con`, `nul`, a colon or a space at the end cannot be file names.
+- **Names:** `aux`, `con`, `nul`, a colon or a space at the end cannot be file names.
 - **A file in use** cannot be deleted or replaced. An editor, a server or a virus scanner holds it. Close that first.
 - **Line endings:** `git config core.autocrlf` may turn them around at every checkout. Plif keeps what a file has.
 - **Scripts:** `npm` and `npx` are `.cmd` files. A program that starts them without a shell needs `npm.cmd`.
 - **Rights:** something that asks for an administrator is the user's decision and happens in their window.
 - **WSL** is a Linux with a file system of its own. A path like `/mnt/c/...` is slow and changes rights.
-- There is no guard here, see `/help sandbox`.
 
 ## macOS
 - **The tools are the BSD versions:** `sed -i ''` instead of `sed -i`, `date -v+1d` instead of `date -d`, no `grep -P`, no `readlink -f` on older systems. `gsed` and `gdate` exist only when the user installed them.
-- **bash is version 3.2:** no `declare -A`, no `${name,,}`, no `mapfile`.
-- **Capital letters** in file names do not count: `Readme.md` and `README.md` are one file. A rename that changes only them is refused, because the target seems to exist. In Auto, `git mv` does it.
+- **`/bin/bash` is version 3.2:** no `declare -A`, no `${name,,}`, no `mapfile`.
 - **"Operation not permitted"** in Documents, Desktop or Downloads: the system asks the user to give the terminal access to that folder.
 - **`~/Library/...`** holds the settings of programs. Leave it alone unless the task is about it.
-- There is no guard here either.
 
 ## Linux
 - Distributions differ in the package manager and in names: `fd` is `fdfind` on Debian and Ubuntu, `python` may not exist beside `python3`.
 - Alpine and other small systems have `musl` instead of `glibc`. A program that was compiled elsewhere may answer "not found" although it is there.
-- The guard needs `bwrap`. Without it, or where the system does not allow it, Plif goes on without the guard and without a message.
+- The guard needs `bwrap`. Without it, or where the system does not allow it, Plif goes on without the guard and without a message. `session_state` mentions it only while it is on.
 
 ## Work that has to run on all three
 - Build paths with the function of the language (`path.join`, `pathlib`, `Path::join`), never by joining text with `/`.

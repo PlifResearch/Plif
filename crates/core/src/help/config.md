@@ -1,6 +1,6 @@
 # Plif settings
 
-Settings live in `~/.plif/config.toml`, and on Windows in `%USERPROFILE%\.plif\config.toml`. They belong to the user and count for every project. There is no settings file per project. Changes made by hand count from the next start of Plif.
+Settings live in `~/.plif/config.toml`, on Windows in `%USERPROFILE%\.plif\config.toml`. They count for every project: there is no settings file per project. They belong to the user, so change them only when the user asks. An edit counts from the next start of Plif, and in an editor or the Plif window from the next conversation.
 
 ## Which way to change what
 | The user wants | Easiest way | Counts |
@@ -8,17 +8,23 @@ Settings live in `~/.plif/config.toml`, and on Windows in `%USERPROFILE%\.plif\c
 | another model | `/model` | now, in a new conversation |
 | another provider or a new key | `/provider` | now, in a new conversation |
 | more or less thinking | `/effort` | from the next message |
-| the mode for this session | `/permissions`, or Shift+Tab | from the next turn |
+| the mode, until Plif closes | `/permissions`, or Shift+Tab | from the next turn |
 | the mode at every start | the flag `--permission-mode`, for example in an alias of their shell. There is no setting for it | at the start |
-| rules, hooks | `[permissions]` in the file, see `/help permissions` | next start |
-| the sandbox | `/sandbox` for now, `sandbox = true` in the file for good, see `/help sandbox` | now, or next start |
-| MCP servers | `[mcp_servers.NAME]` in the file, see `/help mcp` | next start |
-| preferences in words | `~/.plif/plif.md`, see `/help memory` | next conversation |
+| rules, hooks | `[permissions]` in the file, see the permissions guide | next start |
+| the sandbox | `/sandbox` for now, `sandbox = true` in the file for good, see the sandbox guide | now, or next start |
+| MCP servers | `[mcp_servers.NAME]` in the file, see the mcp guide | next start |
+| preferences in words | `~/.plif/plif.md`, see the memory guide | next conversation |
 
-`/provider`, `/model` and `/effort` save by themselves. They write the whole file from what Plif loaded when it started. So comments written by hand are lost, and so is every change made to the file since then.
+`/model`, `/provider` and `/effort` save by themselves. They write the whole file from what Plif loaded when it started, so comments in it are lost, and so is every change made since then. Another provider also drops `api_key_env`, `vision`, `max_output_tokens`, `reasoning_effort` and `max_reasoning_effort`.
 
-## By hand
-Close Plif, change the lines, start it again. `/clear` does not read this file again. When Plif has to stay open, start it again before the next `/model`, `/provider` or `/effort`, which would put the old values back. Keys without a table go before the first `[table]`.
+## Change the file
+1. In Auto, read the file and edit the one line. Plif shows that edit to the user first, because the file is its own.
+2. Tell them to start Plif again before the next `/model`, `/provider` or `/effort`, which would put the old values back. `/clear` does not read the file again.
+3. In Read Only and Plan the file is out of reach. Give the exact lines and where they go. The user closes Plif, changes them and starts it again.
+4. Never open `~/.plif/keys.toml`, not even in Bypass, where nothing stops you. No task needs it, and what you read goes to the provider.
+
+## The keys
+Keys without a table go before the first `[table]`.
 
 ```toml
 provider = "deepseek"
@@ -37,18 +43,20 @@ auto_compact_tokens = 600000
 | `max_output_tokens` | limit of one answer | the provider decides |
 | `vision` | `true` when the model accepts images | known for DeepSeek models, else `false` |
 | `auto_compact_tokens` | size at which the conversation is summarized, `0` for never | 600000 for DeepSeek models, else 96000 |
-| `[permissions]` | rules and hooks, see `/help permissions`, and the limits of `/help sandbox` | no rules, no sandbox |
-| `[mcp_servers.NAME]` | MCP servers, see `/help mcp` | none |
-| `[workflows]` | `parallel_agents` and `max_agents`, how many agents work at the same time and how many a workflow may have. Read when a workflow opens, see `/help workflows` | 3 and 16 |
+| `[permissions]` | rules, hooks and the limits for commands | no rules, no sandbox |
+| `[mcp_servers.NAME]` | MCP servers | none |
+| `[workflows]` | `parallel_agents` and `max_agents`, how many agents work at the same time and how many a workflow may have. Read when a workflow opens, see the workflows guide | 3 and 16 |
 
-A key that is not in this list stops Plif from starting, and so does a value of the wrong type.
+Any other key stops Plif from starting, and so does a value of the wrong type.
 
 ## Plif does not start after a change
-The message begins with `invalid`, names the file and the line, and shows what it did not accept.
-- **"unknown field":** a typing mistake, or a key that belongs into a table. `deny` alone is wrong: it goes under `[permissions]`.
-- **"invalid type":** a number or `true` in quotes, or a text without them.
-- **"duplicate key":** the same table was written twice, often after pasting an example. Join both.
-- **A key that "does nothing":** it stands below a `[table]` and belongs to it now. Move it above the first table.
+In the terminal the message begins with `error: invalid`, names the file and the line, and shows what was not accepted.
+- **"unknown field":** a typing mistake, or a key in the wrong place. `deny` goes under `[permissions]`, and a key without a table above the first one.
+- **"unknown variant":** `provider` takes only the two values above.
+- **"invalid type":** a number or `true` in quotes, or a number where a text belongs.
+- **"duplicate key":** the same key or table was written twice, often after pasting an example. Join both.
+- **"did not match any variant":** a server has a field Plif does not know, or neither `command` nor `url`. See the mcp guide.
+- **Anything else:** look in that line for a text without quotes or a bracket that is not closed.
 
 Correct that one line. Do not start again with an empty file: the rest of the settings would be lost.
 
@@ -72,11 +80,5 @@ auto_compact_tokens = 60000
 
 ## The API key
 - A key in an environment variable wins over a saved one. An old variable in the shell profile is a common reason for a new key that seems to have no effect.
-- `/provider` saves the key in the keychain of the system or, when there is none, in `~/.plif/keys.toml`, which only the user's account can read. The setup screen says which.
+- `/provider` saves the key in the keychain of the system or, when that fails, in `~/.plif/keys.toml`, which only the user's account can read. Opened again, its key step says where the saved key is.
 - In the settings goes the name of the variable, never the key. Do not ask the user to paste a key into the conversation: they type it in the setup screen or in their own shell.
-
-## What you may do here
-Change these files only when the user asks for that change.
-1. In Auto: read the file, edit the one line, and tell them to start Plif again before anything else is saved with `/model`, `/provider` or `/effort`. Plif shows that edit to the user first, because the file is its own.
-2. In Read Only and Plan these files are out of reach. Give the exact lines and where they go.
-3. Do not open `~/.plif/keys.toml` in any mode. No task needs it, and what you read goes to the provider. In Auto the user is asked, and in Bypass nothing stops you.

@@ -1,8 +1,8 @@
-Change one or more files with one patch. Use it for several hunks at once and to add, rename or delete files.
+Change several places or files with one patch, or add, rename and delete files.
 
 *** Begin Patch
 *** Update File: src/app.rs
-@@ fn handle_request(request: Request) -> Response {
+@@ fn parse(input: &str) -> Ast {
  unchanged line (starts with a space)
 -line to remove
 +line to add
@@ -12,9 +12,10 @@ Change one or more files with one patch. Use it for several hunks at once and to
 *** Delete File: src/old.rs
 *** End Patch
 
-- Every section is checked before anything is written. When one does not fit, no file changes.
-- One section per file, with its hunks in the order of the file. Paths are relative to the working directory.
-- Each hunk starts with @@. Text after @@ is optional and helps to find the place: one complete line above the change, such as the first line of the function. A part of a line is not found.
-- Give 2 or 3 unchanged lines before and after each change, copied from read without the line numbers.
+- Nothing is written unless every section fits.
+- One section per file, its hunks in the order of the file. Paths may be relative or absolute.
+- Each hunk starts with @@. Text after it is optional: one complete line above the hunk, such as the first line of the function. Part of a line or a line number is not found.
+- Give 2 or 3 unchanged lines around each change, copied from read without the line numbers: they are written back as you send them.
+- A hunk of only + lines goes right after its @@ line, or to the end of the file when @@ stands alone.
 - To rename a file, put `*** Move to: new/path` right after its `*** Update File:` line. Hunks are optional then.
-- Files under Update need to have been read, as with update. Add File never replaces an existing file.
+- Read a file before you update or rename it. Add File never replaces an existing one.

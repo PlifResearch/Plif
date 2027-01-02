@@ -42,7 +42,7 @@ pub(crate) struct Input {
 pub(crate) fn spec() -> ToolSpec {
     ToolSpec {
         name: "grep".into(),
-        description: "Find the lines that match a pattern in one file or a whole folder. Returns path:line:text. Skips hidden and ignored files, links, binaries, and files above 8 MiB unless path names that very file. A match is not a reading of the file: use read before an edit.".into(),
+        description: "Find the lines that match a pattern in a file or a whole folder. Returns path:line:text. Skips links and binary files, and also hidden files, ignored files and files above 8 MiB unless path names them.".into(),
         parameters: json!({
             "type":"object",
             "properties":{
@@ -191,7 +191,6 @@ fn glob_filter(base: &Path, glob: Option<&str>) -> Result<Override, Failure> {
 }
 
 fn walk(root: &Path, hidden: bool) -> Walk {
-    // a positive glob given to WalkBuilder::overrides would bypass .gitignore
     walker(root)
         .hidden(!hidden)
         .sort_by_file_name(|a, b| a.cmp(b))

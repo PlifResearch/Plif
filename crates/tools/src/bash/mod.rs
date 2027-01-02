@@ -236,7 +236,7 @@ impl Bash {
                 Watch::Finished(report) => ToolOutput::ok(report, format!("{id} already finished")),
                 Watch::Armed => ToolOutput::ok(
                     format!(
-                        "Monitoring {id}. You will get a notice when it finishes or after {}s. Keep working, or end your turn if there is nothing else to do.",
+                        "Monitoring {id}. You will get a notice when it finishes or after {}s. Keep working. With nothing else to do, end your turn, unless this is /goal or /ultrareview: there, hold the turn with a foreground sleep instead.",
                         timeout_ms / 1000
                     ),
                     format!("watching {id} · {}s", timeout_ms / 1000),

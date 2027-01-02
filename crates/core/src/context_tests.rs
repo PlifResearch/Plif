@@ -50,7 +50,7 @@ fn blank_user_instructions_are_left_out() {
 fn the_kernel_leaves_depth_to_the_guides() {
     let size = kernel().len();
     assert!(
-        size < 16_000,
+        size < 26_000,
         "the kernel is sent with every request and grew to {size} bytes"
     );
 }

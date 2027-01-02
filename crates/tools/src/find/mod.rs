@@ -39,7 +39,7 @@ pub(crate) struct Input {
 pub(crate) fn spec() -> ToolSpec {
     ToolSpec {
         name: "find".into(),
-        description: "Locate a file, the place a compiler error points to, or a function. name searches file paths. path with a location such as src/lib.rs:42:9 shows that line and 10 around it. symbol shows where a function starts and ends, and text adds the lines around a fragment in it. Folder searches skip hidden, ignored and generated files. An excerpt is not a reading of the file: use read before an edit.".into(),
+        description: "Locate a file, a function or the line of a compiler error. name is any part of a file path, no wildcards. A path like src/lib.rs:42:9 shows line 42 and 10 on each side. symbol shows where a function starts and ends, the first of that name per file, and text adds the lines around a fragment in it. Types and constants are for grep. Folder searches skip hidden, ignored and generated files.".into(),
         parameters: json!({
             "type":"object",
             "properties":{
