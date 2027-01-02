@@ -10,22 +10,31 @@ A Plif é um agente de programação para o terminal. Ela lê o seu projeto, edi
 
 ## Instalação
 
-Você precisa de:
+O instalador identifica o sistema e a arquitetura, baixa a versão mais recente da release, instala o `plif` e o coloca no PATH. Não precisa de Rust nem de permissão de administrador.
 
-- Rust 1.99 ou mais novo, com `cargo`. Instale pelo [rustup](https://rustup.rs).
-- Git.
-- Uma chave de API do DeepSeek, ou de um provedor com API compatível com `/chat/completions`.
-
-Opcionais: `bwrap` no Linux, para a proteção de shell do modo Auto. Node.js, se um servidor MCP ou o Sandbox Runtime pedir.
+macOS com Apple Silicon e Linux x86_64:
 
 ```sh
-git clone https://github.com/PlifResearch/Plif.git
-cd Plif
-cargo install --path crates/cli
-plif --help
+curl -fsSL https://raw.githubusercontent.com/PlifResearch/Plif/main/install/install.sh | sh
 ```
 
-O comando instala o executável `plif` na pasta de binários do Cargo, normalmente `~/.cargo/bin`. Para atualizar, rode `git pull` e depois `cargo install --path crates/cli --force`.
+Windows, no PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/PlifResearch/Plif/main/install/install.ps1 | iex
+```
+
+Para remover, use `curl -fsSL https://raw.githubusercontent.com/PlifResearch/Plif/main/install/install.sh | sh -s -- --uninstall` no macOS e no Linux, ou `$env:PLIF_UNINSTALL='1'; irm https://raw.githubusercontent.com/PlifResearch/Plif/main/install/install.ps1 | iex` no Windows.
+
+Os instaladores usam só a sua pasta de usuário: `~/.local` e o seu perfil de shell no macOS e no Linux, e o PATH do usuário no Windows. Antes de rodar um script baixado da internet, você pode lê-lo em [install/install.sh](install/install.sh) e [install/install.ps1](install/install.ps1).
+
+Os binários também estão na página de [releases](https://github.com/PlifResearch/Plif/releases). Ainda não há build para macOS Intel, Linux ARM64 nem Linux com musl. Nesses casos, compile pelo código:
+
+```sh
+cargo install --git https://github.com/PlifResearch/Plif plif-cli
+```
+
+A compilação exige Rust 1.99 ou mais novo, instalado pelo [rustup](https://rustup.rs). Você também precisa de Git e de uma chave de API do DeepSeek, ou de um provedor com API compatível com `/chat/completions`.
 
 ## Primeira execução
 
