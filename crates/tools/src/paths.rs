@@ -120,7 +120,6 @@ pub fn real_path(cwd: &Path, raw: &str) -> Option<PathBuf> {
     None
 }
 
-// Windows sends the user's credentials to a share as soon as its path is opened
 fn is_network_path(path: &Path) -> bool {
     matches!(
         path.components().next(),

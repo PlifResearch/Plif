@@ -29,8 +29,6 @@ pub struct Territory {
     pub plif_home: PathBuf,
 }
 
-/// Keeps credentials, Plif's own folder and the login scripts read only while
-/// a command runs. Everything else stays as it is.
 #[derive(Debug, Clone)]
 pub struct Guard {
     arguments: Vec<OsString>,

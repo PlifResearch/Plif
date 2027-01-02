@@ -170,7 +170,6 @@ impl Toolset {
         self.run(name, arguments, true, cancel).await
     }
 
-    /// For a command that the user or one of their rules allowed by name.
     pub async fn call_outside_guard(
         &self,
         name: &str,

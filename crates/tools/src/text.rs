@@ -1,4 +1,3 @@
-// strip-ansi-escapes drops every control character except the line feed
 const PROTECTED_TAB: &str = "\u{FDD0}";
 
 #[derive(Debug, Clone, PartialEq, Eq)]

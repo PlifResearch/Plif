@@ -18,7 +18,6 @@ use rules::{argument, secret_url};
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Decision {
     Allow,
-    // allowed by name, so it runs outside the guard
     Free,
     Ask(Risk),
     Deny(Block),

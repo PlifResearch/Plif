@@ -170,7 +170,6 @@ impl Settings {
                 return Err(invalid("Duplicate configId"));
             }
             if let acp::SessionConfigOptionValue::ValueId { value } = entry.value {
-                // ACP requires choices that no longer exist to be ignored
                 let _ = self.set(&id, &value.to_string());
             }
         }

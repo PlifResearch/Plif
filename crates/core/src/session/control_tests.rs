@@ -345,7 +345,6 @@ async fn interview_precedes_saved_plan_and_approval_restarts_with_only_the_plan(
     assert!(states[0].contains("# Mode: Auto"));
 }
 
-// Git, a build and a write outside the project: only the model's own requests
 #[tokio::test]
 async fn auto_runs_ordinary_work_without_a_question_or_another_request() {
     let server = MockServer::start().await;

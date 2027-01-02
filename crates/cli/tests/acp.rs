@@ -361,7 +361,6 @@ async fn approved_write_emits_real_diff_and_replays_without_running_again() {
         .map(|u| &u["update"])
         .filter(|u| u["toolCallId"] == *call)
         .collect();
-    // the SDK omits a status equal to the protocol default
     assert_eq!(events.len(), 3);
     let first: acp::SessionUpdate = serde_json::from_value(events[0].clone()).unwrap();
     assert!(

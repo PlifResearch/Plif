@@ -79,7 +79,6 @@ impl Server {
                 Ok(turn) => turn,
                 Err(error) => return responder.respond_with_error(error),
             };
-            // the SDK delivers the next message only after this handler returns
             tokio::spawn(async move {
                 let cancellation = responder.cancellation();
                 let result = {
@@ -322,7 +321,6 @@ impl Server {
         } else {
             parse(params["sessionId"].clone())?
         };
-        // older ACP clients omit mcpServers
         if let Some(map) = params.as_object_mut() {
             map.entry("mcpServers").or_insert_with(|| json!([]));
         }

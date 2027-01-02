@@ -237,7 +237,6 @@ impl Lexer<'_> {
                 }
             }
         }
-        // the prefix of a command stays in the words, so wrappers and hooks see it
         command.cwd = cwd.clone();
         command.piped_from = pipe;
         if command

@@ -191,7 +191,6 @@ fn short(args: &[Word], letter: char) -> bool {
         .any(|a| a.text.starts_with('-') && !a.text.starts_with("--") && a.text.contains(letter))
 }
 
-// git and GNU tools accept any unambiguous prefix of a long option
 fn long(args: &[Word], full: &str) -> bool {
     args.iter().take_while(|a| a.text != "--").any(|a| {
         let name = a.text.split('=').next().unwrap_or_default();
@@ -607,7 +606,6 @@ impl Walk<'_> {
         );
     }
 
-    // A shell or an interpreter that takes its program from standard input
     fn stdin(&mut self, all: &[Simple], index: usize, shell: bool, depth: usize, remote: bool) {
         let command = &all[index];
         if let Some(text) = &command.input {

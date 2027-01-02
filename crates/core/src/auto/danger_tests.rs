@@ -1,13 +1,11 @@
 use super::*;
 
-// Classification only: nothing here is ever executed
 struct Scene {
     _root: tempfile::TempDir,
     ground: Ground,
 }
 
 fn scene() -> Scene {
-    // outside /tmp, which counts as free ground
     let root = tempfile::tempdir_in(env!("CARGO_MANIFEST_DIR")).unwrap();
     let project = root.path().join("project");
     let home = root.path().join("home");
