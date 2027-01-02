@@ -83,8 +83,14 @@
   overflow: hidden;
 }
 
+[data-world='plif'] .sidebar .bar {
+  height: var(--bar);
+  padding-block-start: 0;
+}
+
 [data-world='plif'] .work {
   position: relative;
+  margin: 0;
   border: 0;
   border-radius: 22px;
   box-shadow: var(--rim), var(--shadow);
@@ -98,10 +104,6 @@
 [data-world='plif'] .side-row[aria-current='true'] {
   background: var(--raised);
   box-shadow: var(--rim);
-}
-
-[data-world='plif'] .section-label {
-  font-family: var(--display);
 }
 
 [data-world='plif'] .bar-title h1 {

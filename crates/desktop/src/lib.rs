@@ -1,3 +1,4 @@
+mod branches;
 mod chats;
 mod commands;
 pub mod contract;
@@ -56,6 +57,8 @@ pub fn builder<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             commands::answer_approval,
             commands::answer_interaction,
             commands::search_files,
+            commands::list_branches,
+            commands::branch_changes,
             commands::help_topic,
             commands::get_preferences,
             commands::set_preferences,

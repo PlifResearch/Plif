@@ -2,11 +2,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   height: 100%;
+  background: var(--side);
 }
 
 .app.with-sidebar {
   grid-template-columns: var(--sidebar) minmax(0, 1fr);
-  background: var(--side);
 }
 
 .bar {
@@ -24,7 +24,7 @@
 }
 
 .topbar {
-  padding-inline-end: 6px;
+  padding-inline: 12px 6px;
 }
 
 .work {
@@ -32,22 +32,22 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: var(--stage);
-}
-
-.with-sidebar .work {
-  border-inline-start: 1px solid var(--line);
+  margin-block: 8px;
+  border: 1px solid var(--line);
+  border-inline-end: 0;
   border-start-start-radius: var(--r-3);
   border-end-start-radius: var(--r-3);
+  background: var(--stage);
+  container-type: inline-size;
 }
 
 .bar-title {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   flex: 1;
   min-width: 0;
-  padding-inline-start: 8px;
+  padding-inline-start: 6px;
   white-space: nowrap;
   overflow: hidden;
   pointer-events: none;
@@ -61,18 +61,38 @@
   font-weight: 500;
 }
 
-.bar-meta {
+.bar-folder {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--ink-3);
-  font-size: var(--meta);
+  gap: 8px;
+  flex: none;
+  color: var(--ink-2);
+  font-size: var(--small);
   pointer-events: auto;
 }
 
-.bar-meta .icon {
-  width: 13px;
-  height: 13px;
+.bar-folder .icon,
+.bar-slash {
+  color: var(--ink-3);
+}
+
+.functions {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding: 3px;
+  border-radius: var(--r-2);
+  background: var(--hover);
+}
+
+.functions .icon-button {
+  height: 28px;
+  border-radius: var(--r-1);
+}
+
+.functions .icon-button[aria-pressed='true'] {
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--edge), var(--shadow-soft);
 }
 
 .demo-tag {
@@ -126,11 +146,18 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
+  container-type: inline-size;
 }
 
-@media (max-width: 939px) {
-  .bar-meta,
+@container (max-width: 899px) {
   .demo-tag {
+    display: none;
+  }
+}
+
+@container (max-width: 599px) {
+  .bar-folder,
+  .bar-slash {
     display: none;
   }
 }

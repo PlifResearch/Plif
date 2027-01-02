@@ -3,8 +3,8 @@ use std::sync::Arc;
 use tauri::State;
 
 use crate::contract::{
-    AppState, ChatOpened, ChatStorage, ImageInput, Permission, PluginList, Preferences,
-    ProjectInfo, Reply, SessionInfo, TaskKind,
+    AppState, BranchInfo, ChatOpened, ChatStorage, FileChange, ImageInput, Permission, PluginList,
+    Preferences, ProjectInfo, Reply, SessionInfo, TaskKind,
 };
 use crate::engine::Engine;
 use crate::messages;
@@ -156,6 +156,23 @@ pub(crate) async fn search_files(
     query: String,
 ) -> Result<Vec<String>, String> {
     engine.search_files(&session, query).await
+}
+
+#[tauri::command]
+pub(crate) async fn list_branches(
+    engine: Host<'_>,
+    session: String,
+) -> Result<Vec<BranchInfo>, String> {
+    engine.list_branches(&session).await
+}
+
+#[tauri::command]
+pub(crate) async fn branch_changes(
+    engine: Host<'_>,
+    session: String,
+    branch: String,
+) -> Result<Vec<FileChange>, String> {
+    engine.branch_changes(&session, &branch).await
 }
 
 #[tauri::command]

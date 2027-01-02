@@ -50,17 +50,33 @@ const screens = {
   },
   approval: { run: (page) => say(page, 'Faça a espera crescer', 1800) },
   answer: { run: answered },
-  diff: {
+  diff: { query: '?branches', run: answered },
+  branch: {
+    query: '?branches',
     run: async (page) => {
       await answered(page)
-      await page.getByRole('button', { name: /editou/ }).last().click()
-      const edit = page.getByRole('button', { name: /^Editar/ }).first()
-      await edit.click()
-      await edit.evaluate((node) => node.scrollIntoView({ block: 'start' }))
-      await page.getByRole('button', { name: 'Mostrar arquivos mudados' }).click()
-      await page.getByRole('button', { name: /client\.rs.*alterado/ }).click()
+      await page.getByRole('combobox', { name: 'Branch' }).selectOption({ index: 1 })
     },
   },
+  browser: {
+    run: async (page) => {
+      await answered(page)
+      await page.getByRole('button', { name: 'Navegador', exact: true }).click()
+    },
+  },
+  editor: {
+    run: async (page) => {
+      await answered(page)
+      await page.getByRole('button', { name: 'Abrir no editor' }).click()
+    },
+  },
+  closed: {
+    run: async (page) => {
+      await answered(page)
+      await page.keyboard.press('Control+Shift+B')
+    },
+  },
+  collapsed: { sidebar: false, run: answered },
   plan: { run: (page) => say(page, 'faça um plano', 900) },
   questions: { run: (page) => say(page, 'tenho uma pergunta', 900) },
   failure: { run: (page) => say(page, 'simule uma falha', 2000) },
@@ -103,6 +119,7 @@ for (const [palette, width, height] of combos) {
       const overflow = await page.evaluate(() =>
         [...document.querySelectorAll('body *')]
           .filter((e) => {
+            if (!e.checkVisibility({ visibilityProperty: true })) return false
             const box = e.getBoundingClientRect()
             return box.width > 1 && box.right > innerWidth + 1 && !e.closest('pre, .diff-scroll, .table-scroll')
           })

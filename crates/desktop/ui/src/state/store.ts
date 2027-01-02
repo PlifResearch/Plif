@@ -18,6 +18,18 @@ import { emptyConversation, type Conversation, type Outgoing } from './conversat
 import { baseName } from './format'
 import { replay } from './history'
 import { mentionsIn, type Mention } from './mentions'
+import {
+  choose,
+  closedPanel,
+  offerDiff,
+  showBranch,
+  showFile,
+  toggle,
+  withBranches,
+  type BranchDiff,
+  type Panel,
+  type PanelMode,
+} from './panel'
 import type { Plugins } from './plugins'
 import { applyLook, cachedPreferences, cachePreferences, cleanPreferences } from './preferences'
 import { withProject, type OpenChat } from './projects'
@@ -31,6 +43,7 @@ export type Session = {
   conversation: Conversation
   queue: Outgoing[]
   draft: Draft
+  panel: Panel
   updated_ms: number
 }
 
@@ -56,7 +69,6 @@ export type State = {
   preferences: Preferences
   view: View
   plugins: Plugins
-  panel: boolean
   opening: boolean
   toast: { id: number; text: string } | null
   overlay: Overlay
@@ -83,7 +95,6 @@ export class Store {
     preferences: cachedPreferences(),
     view: 'chat',
     plugins: { status: 'loading' },
-    panel: false,
     opening: false,
     toast: null,
     overlay: null,
@@ -96,6 +107,7 @@ export class Store {
   private listeners = new Set<() => void>()
   private early: PlifEnvelope[] = []
   private closed = new Set<string>()
+  private reading: { again: boolean } | null = null
   private frame = false
   private toasts = 0
 
@@ -189,7 +201,63 @@ export class Store {
 
   toggleSidebar = () => this.setPreferences({ sidebar_open: !this.state.preferences.sidebar_open })
 
-  togglePanel = () => this.set({ panel: !this.state.panel })
+  private arrange(change: (panel: Panel) => Panel) {
+    const session = this.active
+    if (!session || this.state.view !== 'chat') return
+    this.update(session.info.id, (s) => ({ ...s, panel: change(s.panel) }))
+  }
+
+  togglePanel = () => this.arrange(toggle)
+
+  choosePanel(mode: PanelMode) {
+    this.arrange((panel) => choose(panel, mode))
+  }
+
+  openDiff(file: string) {
+    this.arrange((panel) => showFile(panel, file))
+  }
+
+  openInEditor(file: string) {
+    this.arrange((panel) => ({ ...panel, open: true, mode: 'editor', file }))
+  }
+
+  selectFile(file: string) {
+    this.arrange((panel) => ({ ...panel, file }))
+  }
+
+  async selectBranch(branch: string | null) {
+    this.arrange((panel) => showBranch(panel, branch))
+    await this.refreshBranches()
+  }
+
+  async refreshBranches() {
+    if (this.reading) {
+      this.reading.again = true
+      return
+    }
+    const reading = { again: true }
+    this.reading = reading
+    while (reading.again) {
+      reading.again = false
+      await this.readBranches()
+    }
+    this.reading = null
+  }
+
+  private async readBranches() {
+    const session = this.active
+    if (!session) return
+    const id = session.info.id
+    const branches = await this.bridge.invoke('list_branches', { session: id }).catch(() => null)
+    if (branches) this.update(id, (s) => ({ ...s, panel: withBranches(s.panel, branches) }))
+    const branch = this.state.sessions.find((s) => s.info.id === id)?.panel.branch
+    if (!branch) return
+    const branchDiff = await this.bridge.invoke('branch_changes', { session: id, branch }).then(
+      (changes): BranchDiff => ({ status: 'ready', changes }),
+      (error: unknown): BranchDiff => ({ status: 'failed', message: error instanceof Error ? error.message : String(error) }),
+    )
+    this.update(id, (s) => (s.panel.branch === branch ? { ...s, panel: { ...s.panel, branchDiff } } : s))
+  }
 
   toggleProject(path: string) {
     const open = this.state.preferences.expanded_projects
@@ -367,7 +435,8 @@ export class Store {
     const sessions = this.state.sessions.map((s) => {
       if (s.info.id !== id) return s
       const info = event.type === 'mode_changed' ? { ...s.info, permission: event.permission } : s.info
-      return { ...s, info, conversation: reduce(s.conversation, event) }
+      const changed = event.type === 'tool_finished' && event.changes.length > 0
+      return { ...s, info, conversation: reduce(s.conversation, event), panel: changed ? offerDiff(s.panel) : s.panel }
     })
     this.state = { ...this.state, sessions }
     if (event.type === 'text_delta') {
@@ -423,6 +492,7 @@ export class Store {
       conversation: emptyConversation,
       queue: [],
       draft: emptyDraft,
+      panel: { ...closedPanel, offered: Object.keys(from.conversation?.changes ?? {}).length > 0 },
       updated_ms: Date.now(),
       ...from,
     }

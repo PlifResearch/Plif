@@ -1,4 +1,4 @@
-import type { PluginList, ProjectInfo, SavedMessage } from '../contract'
+import type { BranchInfo, FileChange, PluginList, ProjectInfo, SavedMessage } from '../contract'
 
 const minute = 60_000
 const hour = 60 * minute
@@ -59,6 +59,32 @@ export function demoHistory(title: string): SavedMessage[] {
     { type: 'turn_ended', outcome: { type: 'completed' }, armed_monitors: 0 },
   ]
 }
+
+const fixedDelay = `pub fn retry_delay(attempt: u32) -> Duration {
+    Duration::from_secs(1)
+}
+`
+
+const growingDelay = `pub fn retry_delay(attempt: u32, limit: Duration) -> Duration {
+    let seconds = 1u64 << attempt.min(5);
+    Duration::from_secs(seconds).min(limit)
+}
+`
+
+export const demoBranches: (BranchInfo & { changes: FileChange[] })[] = [
+  {
+    name: 'plif/espera-crescente/a3-calculo',
+    label: 'cálculo',
+    worktree: true,
+    changes: [
+      { path: 'src/client.rs', old: fixedDelay, new: growingDelay },
+      { path: 'src/config.rs', old: 'pub retries: u32,\n', new: 'pub retries: u32,\npub retry_max_seconds: u64,\n' },
+      { path: 'src/legado/espera_fixa.rs', old: 'pub const ESPERA: u64 = 1;\n', new: '' },
+      { path: 'docs/fluxo.png', old: null, new: '' },
+    ],
+  },
+  { name: 'plif/espera-crescente/a4-testes', label: null, worktree: false, changes: [] },
+]
 
 export const demoPlugins: PluginList = {
   skills: [

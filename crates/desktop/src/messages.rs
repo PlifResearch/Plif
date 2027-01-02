@@ -29,6 +29,7 @@ pub(crate) const CONFIG_UNSAVED: &str = "Não foi possível salvar a configuraç
 pub(crate) const KEYCHAIN_UNREADABLE: &str = "Não foi possível ler o cofre de credenciais";
 pub(crate) const PROVIDER_UNAVAILABLE: &str = "Não foi possível preparar o provedor";
 pub(crate) const BACKGROUND_FAILED: &str = "Uma tarefa interna parou de forma inesperada.";
+pub(crate) const BRANCH_UNREADABLE: &str = "Não foi possível ler a branch";
 pub(crate) const UNKNOWN_CHAT: &str = "Essa conversa não existe mais.";
 pub(crate) const CHAT_OPEN: &str = "Essa conversa já está aberta.";
 pub(crate) const CHAT_UNREADABLE: &str =

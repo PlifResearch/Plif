@@ -6,6 +6,8 @@ use super::git::{Git, Name, Trouble, version};
 use super::shelf::{Copy, forget};
 use crate::auto::holds_secrets;
 
+pub(super) const FAMILIES: [&str; 2] = ["plif", "plif-agents"];
+pub(super) const STARTED: &str = "Plif: the project folder when";
 const OLDEST_GIT: (u32, u32) = (2, 38);
 const LARGEST_UNTRACKED: u64 = 5 * 1024 * 1024;
 const MOST_UNTRACKED: usize = 5_000;
@@ -223,8 +225,7 @@ impl Repo {
 
     pub(super) async fn start_of(&self, agent: &str) -> Result<Collected, Trouble> {
         let taken = self.snapshot(&self.root).await?;
-        let message =
-            format!("Plif: the project folder when {agent} started, unsaved work included");
+        let message = format!("{STARTED} {agent} started, unsaved work included");
         let commit = self.committed(&taken, &message).await?;
         Ok(Collected {
             commit,
@@ -243,10 +244,11 @@ impl Repo {
     }
 
     pub(super) async fn branch_for(&self, workflow: &str, agent: &str) -> String {
-        let family = if self.has_branch("plif").await {
-            "plif-agents"
+        let [usual, other] = FAMILIES;
+        let family = if self.has_branch(usual).await {
+            other
         } else {
-            "plif"
+            usual
         };
         let wanted = format!("{family}/{workflow}/{agent}");
         let mut branch = wanted.clone();

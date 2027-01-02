@@ -1,7 +1,7 @@
 import type { ProjectEntry } from '../../state/projects'
 import { t } from '../../strings'
 import { useStore } from '../context'
-import { Icon, MorphIcon } from '../icons/Icon'
+import { Icon } from '../icons/Icon'
 import { ChatRow } from './ChatRow'
 
 export function ProjectNode({ project, open }: { project: ProjectEntry; open: boolean }) {
@@ -16,7 +16,9 @@ export function ProjectNode({ project, open }: { project: ProjectEntry; open: bo
           title={project.path}
           onClick={() => store.toggleProject(project.path)}
         >
-          <MorphIcon names={['folder', 'folderOpen']} active={open} />
+          <span className="disclosure">
+            <Icon name="chevronRight" />
+          </span>
           <span className="side-name">{project.name}</span>
         </button>
         <span className="side-tools">

@@ -6,13 +6,14 @@ import { useAppState, useStore } from './components/context'
 import { Conversation } from './components/conversation/Conversation'
 import { Home } from './components/home/Home'
 import { Icon } from './components/icons/Icon'
-import { ChangesPanel } from './components/panel/ChangesPanel'
+import { SidePanel } from './components/panel/SidePanel'
 import { PluginsView } from './components/plugins/PluginsView'
 import { RequestDock } from './components/requests/RequestDock'
 import { HelpDialog } from './components/settings/HelpDialog'
 import { SettingsDialog } from './components/settings/SettingsDialog'
 import { SetupForm } from './components/setup/SetupForm'
 import { SetupScreen } from './components/setup/SetupScreen'
+import { dragHandlers } from './components/shell/drag'
 import { Sidebar } from './components/shell/Sidebar'
 import { TopBar } from './components/shell/TopBar'
 import { useShortcuts } from './components/shell/useShortcuts'
@@ -46,7 +47,7 @@ function Toast() {
 
 export function App() {
   const store = useStore()
-  const { app, overlay, sessions, activeId, view, preferences, panel, world, workflowView } = useAppState()
+  const { app, overlay, sessions, activeId, view, preferences, world, workflowView } = useAppState()
   const session = sessions.find((s) => s.info.id === activeId) ?? null
   const workflow = workflowView ? session?.conversation.workflows[workflowView] : undefined
 
@@ -65,8 +66,12 @@ export function App() {
 
   const mac = app.platform === 'macos'
   const sidebar = Boolean(preferences.sidebar_open)
+  const drag = dragHandlers(store.bridge)
   return (
-    <div className={sidebar ? 'app with-sidebar' : 'app'}>
+    <div
+      className={sidebar ? 'app with-sidebar' : 'app'}
+      onMouseDown={(event) => event.target === event.currentTarget && drag.onMouseDown(event)}
+    >
       {world === 'plif' && (
         <div className="field-layer" aria-hidden="true">
           <Field palette={preferences.palette} />
@@ -91,8 +96,8 @@ export function App() {
               </>
             )}
           </main>
-          {view === 'chat' && session && panel && <ChangesPanel key={session.info.id} session={session} />}
-          {world === 'plif' && view === 'chat' && session && !panel && !workflow && <Observatory session={session} />}
+          {world === 'plif' && view === 'chat' && session && !session.panel.open && !workflow && <Observatory session={session} />}
+          {view === 'chat' && session && <SidePanel key={session.info.id} session={session} />}
         </div>
       </div>
       <Toast />

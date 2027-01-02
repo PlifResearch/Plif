@@ -5,6 +5,9 @@ import { t } from '../../strings'
 
 const limit = 200
 
+// A no-break space holds the indent on the same line as the code when it wraps.
+const holdIndent = (text: string) => text.replace(/^ +/, (indent) => '\u00a0'.repeat(indent.length))
+
 export const DiffView = memo(function DiffView({ change }: { change: FileChange }) {
   const diff = useMemo(() => diffChange(change), [change])
   const [all, setAll] = useState(false)
@@ -17,9 +20,9 @@ export const DiffView = memo(function DiffView({ change }: { change: FileChange 
           <tbody>
             {lines.map((line, index) => (
               <tr key={index} className={`diff-${line.kind}`}>
-                <td className="diff-number">{line.newLine ?? line.oldLine ?? ''}</td>
-                <td className="diff-sign">{line.kind === 'add' ? '+' : line.kind === 'remove' ? '-' : ''}</td>
-                <td className="diff-text">{line.text}</td>
+                <td className="diff-number">{line.newLine ?? ''}</td>
+                <td className="diff-sign">{line.kind === 'add' ? '+' : line.kind === 'remove' ? '−' : ''}</td>
+                <td className="diff-text">{holdIndent(line.text)}</td>
               </tr>
             ))}
           </tbody>

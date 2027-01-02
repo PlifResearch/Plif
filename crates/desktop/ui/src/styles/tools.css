@@ -61,6 +61,24 @@
   font-size: var(--meta);
 }
 
+.edited {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.edited-files {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.file-link {
+  color: var(--accent);
+}
+
+.file-link:hover {
+  text-decoration: underline;
+}
+
 .tool-running > .tool-row > .icon,
 .tool-row.tool-running > .icon:first-child {
   color: var(--accent);
@@ -163,21 +181,21 @@
 }
 
 .diff table {
+  width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
-  min-width: 100%;
-  font: var(--meta) / 1.7 var(--mono);
+  font: var(--meta) / 1.75 var(--mono);
   color: var(--ink);
-  font-weight: 400;
 }
 
 .diff td {
   padding: 0;
-  white-space: pre;
+  vertical-align: top;
 }
 
-.diff-number {
-  width: 1%;
-  padding-inline: 10px !important;
+.diff .diff-number {
+  width: 44px;
+  padding-inline-end: 10px;
   color: var(--ink-3);
   text-align: end;
   user-select: none;
@@ -188,12 +206,30 @@
   user-select: none;
 }
 
+.diff .diff-text {
+  padding-inline-end: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .diff-add {
-  background: color-mix(in srgb, var(--ok) 13%, transparent);
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+}
+
+.diff-add .diff-sign {
+  color: var(--ok);
 }
 
 .diff-remove {
-  background: color-mix(in srgb, var(--bad) 13%, transparent);
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+}
+
+.diff-remove .diff-sign {
+  color: var(--bad);
+}
+
+.diff-remove .diff-text {
+  color: var(--ink-2);
 }
 
 .diff-gap td {

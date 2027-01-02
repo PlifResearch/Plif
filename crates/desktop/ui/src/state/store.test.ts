@@ -3,6 +3,16 @@ import type { Bridge } from '../bridge/bridge'
 import type { PlifEnvelope, PlifEvent, SessionInfo } from '../bridge/contract'
 import { emptyDraft, sessionMark, Store } from './store'
 
+const edited = (path: string, old: string | null = 'a\n', text = 'b\n'): PlifEvent => ({
+  type: 'tool_finished',
+  call_id: path,
+  name: 'update',
+  is_error: false,
+  summary: path,
+  content: [],
+  changes: [{ path, old, new: text }],
+})
+
 const info: SessionInfo = {
   id: 's1',
   chat: 'c1',
@@ -15,13 +25,14 @@ const info: SessionInfo = {
   skills: [],
 }
 
-async function setup() {
+async function setup(answers: Record<string, (args: never) => unknown> = {}) {
   const calls: [string, unknown][] = []
   let emit: (envelope: PlifEnvelope) => void = () => {}
   const bridge: Bridge = {
     demo: false,
     invoke: ((name: string, args: unknown) => {
       calls.push([name, args])
+      if (answers[name]) return Promise.resolve(answers[name](args as never))
       if (name === 'list_projects') return Promise.resolve([{ path: '/p', name: 'p', chats: [] }])
       if (name === 'open_chat') {
         return Promise.resolve({
@@ -115,6 +126,84 @@ describe('commands', () => {
     expect(sessionMark(store.active!)).toBe('running')
     event({ type: 'approval_requested', id: 1, call_id: null, name: 'x', arguments: '{}' })
     expect(sessionMark(store.active!)).toBe('needs')
+  })
+})
+
+describe('differences', () => {
+  it('opens on the first change of the session and stays closed after the person closes it', async () => {
+    const { store, event } = await setup()
+    event({ type: 'text_delta', text: 'x' })
+    expect(store.active?.panel.open).toBe(false)
+    event(edited('a.ts'))
+    expect(store.active?.panel).toMatchObject({ open: true, mode: 'diff' })
+    store.choosePanel('diff')
+    event(edited('b.ts'))
+    event({ type: 'turn_ended', outcome: { type: 'completed' }, armed_monitors: 0 })
+    event(edited('c.ts'))
+    expect(store.active?.panel.open).toBe(false)
+    store.togglePanel()
+    expect(store.active?.panel).toMatchObject({ open: true, mode: 'diff' })
+  })
+
+  it('keeps the rule for each conversation, and a saved one with changes comes back closed', async () => {
+    const saved = { ...info, id: 's2', chat: 'old' }
+    const { store, event } = await setup({ open_chat: () => ({ session: saved, history: [edited('a.ts')] }) })
+    await store.openChat('/p', 'old')
+    expect(store.active?.conversation.changes).toHaveProperty(['a.ts'])
+    expect(store.active?.panel).toMatchObject({ open: false, offered: true })
+    event(edited('b.ts'))
+    expect(store.active?.panel.open).toBe(false)
+    store.select('s1')
+    expect(store.active?.panel.open).toBe(true)
+  })
+
+  it('opens at the file of the line that was clicked', async () => {
+    const { store, event } = await setup()
+    event(edited('a.ts'))
+    event(edited('b.ts'))
+    store.togglePanel()
+    store.openDiff('b.ts')
+    expect(store.active?.panel).toMatchObject({ open: true, mode: 'diff', file: 'b.ts' })
+  })
+
+  it('takes the file on the screen to the editor, even if nobody chose it', async () => {
+    const { store, event } = await setup()
+    event(edited('a.ts'))
+    expect(store.active?.panel.file).toBeNull()
+    store.openInEditor('a.ts')
+    expect(store.active?.panel).toMatchObject({ open: true, mode: 'editor', file: 'a.ts' })
+  })
+
+  it('lists the branches of the agents and reads only the one that is chosen', async () => {
+    const branch = { name: 'plif/fix/a1', label: 'Parser', worktree: true }
+    let listed = [branch]
+    const { store, calls } = await setup({
+      list_branches: () => listed,
+      branch_changes: () => [{ path: 'a.ts', old: null, new: 'x\n' }],
+    })
+    await store.refreshBranches()
+    expect(store.active?.panel.branches).toEqual([branch])
+    expect(calls.some(([name]) => name === 'branch_changes')).toBe(false)
+    await store.selectBranch(branch.name)
+    expect(calls).toContainEqual(['branch_changes', { session: 's1', branch: branch.name }])
+    expect(store.active?.panel.branchDiff).toEqual({ status: 'ready', changes: [{ path: 'a.ts', old: null, new: 'x\n' }] })
+    listed = []
+    await store.refreshBranches()
+    expect(store.active?.panel).toMatchObject({ branch: null, branches: [] })
+  })
+
+  it('says why a branch could not be read, and ignores an answer that came late', async () => {
+    const branch = { name: 'plif/fix/a1', label: null, worktree: false }
+    const { store } = await setup({
+      list_branches: () => [branch],
+      branch_changes: () => Promise.reject(new Error('no')),
+    })
+    await store.selectBranch(branch.name)
+    expect(store.active?.panel.branchDiff).toEqual({ status: 'failed', message: 'no' })
+    const late = store.selectBranch(branch.name)
+    await store.selectBranch(null)
+    await late
+    expect(store.active?.panel).toMatchObject({ branch: null, branchDiff: { status: 'loading' } })
   })
 })
 

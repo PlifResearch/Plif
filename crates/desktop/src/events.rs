@@ -212,7 +212,7 @@ fn part(value: core::Part) -> Content {
     }
 }
 
-fn file_change(change: core::FileChange, project: &Path) -> FileChange {
+pub(crate) fn file_change(change: core::FileChange, project: &Path) -> FileChange {
     let path = change.path.strip_prefix(project).unwrap_or(&change.path);
     FileChange {
         path: path

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { splitBlocks } from '../components/conversation/blocks'
 import { answersOf, emptySelection, toggle } from '../components/requests/answers'
 import { matchCommands } from './commands'
+import type { Tool } from './conversation'
 import { diffChange } from './diff'
+import { shortNames } from './format'
 import { insertMention, mentionQuery, mentionsIn } from './mentions'
-import { toolTarget } from './tools'
+import { editedPaths, partsOf, toolTarget } from './tools'
 
 describe('composer text', () => {
   it('finds and replaces a mention at the start of a word only', () => {
@@ -33,6 +35,23 @@ describe('rendering helpers', () => {
   it('counts added and removed lines', () => {
     expect(diffChange({ path: 'a', old: 'x\ny\n', new: 'x\nz\nw\n' })).toMatchObject({ added: 2, removed: 1 })
     expect(diffChange({ path: 'a', old: null, new: 'x\n' })).toMatchObject({ added: 1, removed: 0 })
+  })
+
+  it('puts the edits that worked in their own line, and keeps a failed patch with the calls', () => {
+    const tool = (callId: string, status: Tool['status'], ...paths: string[]) =>
+      ({ callId, status, changes: paths.map((path) => ({ path, old: null, new: '' })) }) as unknown as Tool
+    const parts = partsOf([tool('1', 'done'), tool('2', 'done', 'a/x.ts'), tool('3', 'done', 'b.ts', 'a/x.ts'), tool('4', 'error', 'c.ts')])
+    expect(parts.map((part) => [part.edits, part.tools.map((t) => t.callId)])).toEqual([
+      [false, ['1']],
+      [true, ['2', '3']],
+      [false, ['4']],
+    ])
+    expect(editedPaths(parts[1]?.tools ?? [])).toEqual(['a/x.ts', 'b.ts'])
+  })
+
+  it('shortens paths only while the names stay different', () => {
+    expect(shortNames(['src/a.ts', 'b.ts'])).toEqual(['a.ts', 'b.ts'])
+    expect(shortNames(['a/mod.rs', 'b/mod.rs', 'c.rs'])).toEqual(['a/mod.rs', 'b/mod.rs', 'c.rs'])
   })
 
   it('names the target of a tool, including patches', () => {

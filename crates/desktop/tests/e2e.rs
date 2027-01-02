@@ -385,6 +385,76 @@ fn drives_real_core_sessions_through_the_window_commands() {
     );
 }
 
+fn git(dir: &Path, args: &[&str]) {
+    let done = std::process::Command::new("git")
+        .current_dir(dir)
+        .args(["-c", "user.name=Person", "-c", "user.email=p@example.org"])
+        .args(["-c", "commit.gpgsign=false", "-c", "core.autocrlf=false"])
+        .args(args)
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&done.stderr);
+    assert!(done.status.success(), "git {args:?}: {said}");
+}
+
+#[test]
+fn the_branches_of_agents_are_read_through_the_window() {
+    let root = tempfile::tempdir().unwrap();
+    let home = root.path().join("home");
+    let project = root.path().join("project");
+    std::fs::create_dir_all(project.join("src")).unwrap();
+    let project = dunce::canonicalize(project).unwrap();
+    let main = project.join("src/main.rs");
+    std::fs::write(&main, "fn main() {}\n").unwrap();
+    git(&project, &["init", "--quiet", "--initial-branch=main"]);
+    git(&project, &["add", "--all"]);
+    git(&project, &["commit", "--quiet", "-m", "first"]);
+    git(&project, &["checkout", "--quiet", "-b", "plif/fix/a1"]);
+    std::fs::write(&main, "fn main() { run(); }\n").unwrap();
+    git(&project, &["commit", "--quiet", "-am", "Plif: work of a1"]);
+    git(&project, &["checkout", "--quiet", "main"]);
+
+    let server = run(MockServer::start());
+    run(Mock::given(method("GET"))
+        .and(path("/models"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"data":[{"id":"m1"}]})))
+        .mount(&server));
+    let window = Window::open(&home, &root.path().join("desktop/recent.json"));
+    window
+        .call(
+            "setup",
+            json!({"provider":"openai-compatible","model":"m1","baseUrl":server.uri(),"apiKey":KEY}),
+        )
+        .unwrap();
+    let info = window
+        .call(
+            "open_session",
+            json!({"project":project.display().to_string()}),
+        )
+        .unwrap();
+    let session = info["id"].as_str().unwrap();
+
+    assert_eq!(
+        window
+            .call("list_branches", json!({"session":session}))
+            .unwrap(),
+        json!([{"name":"plif/fix/a1","label":null,"worktree":false}])
+    );
+    let changes =
+        |branch: &str| window.call("branch_changes", json!({"session":session,"branch":branch}));
+    assert_eq!(
+        changes("plif/fix/a1").unwrap(),
+        json!([{"path":"src/main.rs","old":"fn main() {}\n","new":"fn main() { run(); }\n"}])
+    );
+    assert!(changes("main").is_err());
+    assert!(
+        window
+            .call("list_branches", json!({"session":"nope"}))
+            .is_err()
+    );
+    assert_eq!(std::fs::read_to_string(&main).unwrap(), "fn main() {}\n");
+}
+
 #[test]
 fn chats_and_choices_come_back_after_closing_the_app() {
     let root = tempfile::tempdir().unwrap();

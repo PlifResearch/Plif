@@ -6,6 +6,7 @@ export function useFollow(key: string, userMessages: number) {
   const scroller = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
+  const top = useRef(0)
   const [away, setAway] = useState(false)
 
   const toEnd = () => {
@@ -31,8 +32,10 @@ export function useFollow(key: string, userMessages: number) {
     const element = scroller.current
     if (!element) return
     const atEnd = element.scrollHeight - element.scrollTop - element.clientHeight < slack
-    pinned.current = atEnd
-    setAway(!atEnd)
+    const wentUp = element.scrollTop < top.current - 1
+    top.current = element.scrollTop
+    pinned.current = atEnd || (pinned.current && !wentUp)
+    setAway(!pinned.current)
   }
 
   return { scroller, content, away, onScroll, toEnd }

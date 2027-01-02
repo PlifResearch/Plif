@@ -156,6 +156,9 @@ export const t = {
       run: (n: number) => (n === 1 ? 'rodou 1 comando' : `rodou ${n} comandos`),
       other: (n: number) => (n === 1 ? '1 ferramenta' : `${n} ferramentas`),
     },
+    edited: 'Editou',
+    moreFiles: (n: number) => `mais ${n} arquivos`,
+    seeDiff: 'Ver a diferença',
     groupCounts: {
       error: (n: number) => `${n} com falha`,
       denied: (n: number) => (n === 1 ? '1 recusada' : `${n} recusadas`),
@@ -170,11 +173,9 @@ export const t = {
   },
 
   diff: {
-    created: 'novo',
-    modified: 'alterado',
     added: (n: number) => `+${n}`,
-    removed: (n: number) => `-${n}`,
-    same: 'Sem diferença de texto.',
+    removed: (n: number) => `−${n}`,
+    same: 'Sem diferença de texto para mostrar.',
   },
 
   approval: {
@@ -209,7 +210,7 @@ export const t = {
 
   composer: {
     label: 'Mensagem',
-    placeholder: 'Peça uma mudança, uma explicação ou uma revisão',
+    placeholder: 'Peça uma mudança ou faça uma pergunta',
     attach: 'Anexar imagem',
     placeholderRunning: 'Escreva a próxima mensagem. Ela entra na fila.',
     send: 'Enviar',
@@ -275,11 +276,23 @@ export const t = {
   },
 
   panel: {
-    title: 'Arquivos mudados',
-    open: 'Mostrar arquivos mudados',
-    close: 'Recolher arquivos mudados',
+    functions: 'Funções',
+    names: { diff: 'Diferenças', browser: 'Navegador', editor: 'Editor de código' },
+    readOnly: 'só leitura',
+    openInEditor: 'Abrir no editor',
+    files: 'Arquivos mudados',
+    branch: 'Branch',
+    thisSession: 'esta sessão',
+    otherAgent: 'outro agente',
+    worktrees: 'Agentes com worktree aberta',
+    kept: 'Branches guardadas',
     empty: 'Nenhum arquivo mudou nesta conversa.',
-    count: (n: number) => (n === 1 ? '1 arquivo' : `${n} arquivos`),
+    emptyBranch: 'Esta branch não tem mudanças para mostrar.',
+    reading: 'Lendo a branch',
+    soon: {
+      browser: 'O navegador chega na etapa 2 desta entrega.',
+      editor: 'O editor de código chega na etapa 4 desta entrega.',
+    },
   },
 
   settings: {
@@ -316,7 +329,7 @@ export const t = {
     ['Ctrl+O', 'Abrir projeto'],
     ['Ctrl+1 a Ctrl+9', 'Ir para uma conversa aberta'],
     ['Ctrl+B', 'Barra lateral'],
-    ['Ctrl+Shift+B', 'Arquivos mudados'],
+    ['Ctrl+Shift+B', 'Painel de diferenças, navegador e editor'],
     ['Ctrl+L', 'Ir para o campo de mensagem'],
     ['Ctrl+Shift+M', 'Alternar Auto, Plano e Somente leitura'],
     ['Ctrl+,', 'Ajustes'],

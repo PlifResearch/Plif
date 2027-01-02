@@ -29,6 +29,8 @@
     "allow-answer-approval",
     "allow-answer-interaction",
     "allow-search-files",
+    "allow-list-branches",
+    "allow-branch-changes",
     "allow-help-topic",
     "allow-get-preferences",
     "allow-set-preferences",

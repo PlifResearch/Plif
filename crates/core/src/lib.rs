@@ -19,3 +19,4 @@ pub use session::{
     Conversation, GOAL_BLOCKED, SessionConfig, SessionHandle, spawn, spawn_in, spawn_with_history,
 };
 pub use signals::{terminal_closed, terminated};
+pub use workflow::{AgentBranch, agent_branches, branch_changes};

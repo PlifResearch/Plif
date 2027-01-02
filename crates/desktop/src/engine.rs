@@ -282,7 +282,7 @@ impl Engine {
         self.save(&config)
     }
 
-    fn find(&self, session: &str) -> Result<Open, String> {
+    pub(crate) fn find(&self, session: &str) -> Result<Open, String> {
         lock(&self.sessions)
             .get(session)
             .cloned()

@@ -88,10 +88,6 @@ details[open] > summary > .disclosure {
   height: 15px;
 }
 
-.icon-button.with-count {
-  padding-inline: 7px;
-}
-
 .icon-button:hover:not(:disabled),
 .icon-button[aria-pressed='true'] {
   background: var(--hover);
@@ -117,6 +113,24 @@ details[open] > summary > .disclosure {
   background: var(--hover);
 }
 
+.button.small {
+  min-height: 28px;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--r-1);
+  background: var(--raised);
+  font-weight: 400;
+}
+
+.button.small .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.button.small:hover:not(:disabled) {
+  background: linear-gradient(var(--hover), var(--hover)) var(--raised);
+}
+
 .button.primary {
   background: var(--primary);
   color: var(--primary-ink);
@@ -132,6 +146,12 @@ details[open] > summary > .disclosure {
   color: var(--ink-2);
   box-shadow: none;
   opacity: 1;
+}
+
+.button.small:disabled {
+  background: none;
+  color: var(--ink-3);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .text-button {

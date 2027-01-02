@@ -47,6 +47,8 @@ export type SessionInfo = {
 
 export type FileChange = { path: string; old: string | null; new: string }
 
+export type BranchInfo = { name: string; label: string | null; worktree: boolean }
+
 export type Content =
   | { type: 'text'; text: string }
   | { type: 'image'; media_type: string; data: string }
@@ -195,6 +197,8 @@ export type Commands = {
   answer_approval: { args: { session: string; id: number; allow: boolean }; result: void }
   answer_interaction: { args: { session: string; id: number; reply: Reply }; result: void }
   search_files: { args: { session: string; query: string }; result: string[] }
+  list_branches: { args: { session: string }; result: BranchInfo[] }
+  branch_changes: { args: { session: string; branch: string }; result: FileChange[] }
   help_topic: { args: { topic: string }; result: string }
   list_projects: { args: Record<string, never>; result: ProjectInfo[] }
   remove_project: { args: { project: string }; result: void }

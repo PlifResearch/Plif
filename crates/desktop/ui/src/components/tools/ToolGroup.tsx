@@ -1,8 +1,9 @@
 import { memo, useState } from 'react'
 import type { Tool } from '../../state/conversation'
-import { isSettled, worstStatus } from '../../state/tools'
+import { isSettled, partsOf, worstStatus } from '../../state/tools'
 import { t } from '../../strings'
 import { Icon } from '../icons/Icon'
+import { EditedFiles } from './EditedFiles'
 import { statusIcon, toolKind, type ToolKind } from './status'
 import { ToolRow } from './ToolRow'
 
@@ -27,14 +28,14 @@ function failed(tools: Tool[]): string {
     .join(', ')
 }
 
-export const ToolGroup = memo(function ToolGroup({ tools, finished }: { tools: Tool[]; finished: boolean }) {
+function Calls({ tools, finished }: { tools: Tool[]; finished: boolean }) {
   const [chosen, setChosen] = useState<boolean | null>(null)
   const collapsible = finished && tools.length > 1 && isSettled(tools)
   const open = !collapsible || (chosen ?? false)
   const worst = worstStatus(tools)
   const trouble = failed(tools)
   return (
-    <div className="tools">
+    <>
       {collapsible && (
         <button type="button" className={`tool-row tool-group tool-${worst}`} aria-expanded={open} onClick={() => setChosen(!open)}>
           <Icon name={worst === 'done' ? 'widget' : statusIcon(worst)} />
@@ -52,6 +53,17 @@ export const ToolGroup = memo(function ToolGroup({ tools, finished }: { tools: T
           ))}
         </ul>
       )}
+    </>
+  )
+}
+
+export const ToolGroup = memo(function ToolGroup({ tools, finished }: { tools: Tool[]; finished: boolean }) {
+  return (
+    <div className="tools">
+      {partsOf(tools).map((part) => {
+        const Part = part.edits ? EditedFiles : Calls
+        return <Part key={part.tools[0]?.callId} tools={part.tools} finished={finished} />
+      })}
     </div>
   )
 })

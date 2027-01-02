@@ -1,7 +1,7 @@
 import { cleanPreferences } from '../../state/preferences'
 import type { Bridge } from '../bridge'
 import type { AppState, Commands, PlifEnvelope, PlifEvent, Reply, SessionInfo } from '../contract'
-import { demoHistory, demoPlugins, demoProjects } from './library'
+import { demoBranches, demoHistory, demoPlugins, demoProjects } from './library'
 import { scriptFor, type Step } from './script'
 import { demoWorkflow } from './workflow'
 
@@ -184,6 +184,8 @@ export function createDemoBridge(): Bridge {
       count: projects.reduce((total, p) => total + p.chats.length, 0),
     }),
     delete_all_chats: () => void (projects = projects.map((p) => ({ ...p, chats: [] }))),
+    list_branches: () => (query.has('branches') ? demoBranches.map(({ changes: _, ...branch }) => branch) : []),
+    branch_changes: ({ branch }) => demoBranches.find(({ name }) => name === branch)?.changes ?? [],
     search_files: ({ query: needle }) =>
       ['src/client.rs', 'src/lib.rs', 'src/config.rs', 'tests/retry.rs', 'README.md', 'Cargo.toml'].filter((path) =>
         path.toLowerCase().includes(needle.toLowerCase()),

@@ -39,9 +39,15 @@ export function Composer({ session }: { session: Session | null }) {
   useLayoutEffect(() => {
     const element = area.current
     if (!element) return
-    element.style.height = 'auto'
-    element.style.height = `${element.scrollHeight}px`
-  }, [draft.text])
+    const fit = () => {
+      element.style.height = 'auto'
+      element.style.height = `${element.scrollHeight}px`
+    }
+    fit()
+    const observer = new ResizeObserver(() => requestAnimationFrame(fit))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [draft.text, running])
 
   const pick = (item: Suggestion) => {
     if (item.kind === 'command') {

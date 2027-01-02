@@ -13,6 +13,23 @@ export function isSettled(tools: Tool[]): boolean {
   return tools.every((tool) => !['pending', 'waiting', 'running'].includes(tool.status))
 }
 
+export type ToolPart = { edits: boolean; tools: Tool[] }
+
+export function partsOf(tools: Tool[]): ToolPart[] {
+  const parts: ToolPart[] = []
+  for (const tool of tools) {
+    const edits = tool.status === 'done' && tool.changes.length > 0
+    const last = parts.at(-1)
+    if (last?.edits === edits) last.tools.push(tool)
+    else parts.push({ edits, tools: [tool] })
+  }
+  return parts
+}
+
+export const editedPaths = (tools: Tool[]): string[] => [
+  ...new Set(tools.flatMap((tool) => tool.changes.map((change) => change.path))),
+]
+
 export function parseArguments(args: string): Record<string, unknown> {
   try {
     const value: unknown = JSON.parse(args)

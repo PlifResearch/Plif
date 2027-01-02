@@ -59,7 +59,15 @@
   padding: 2px 8px 8px;
 }
 
-.composer-bar .menu-root:has(.model-name) {
+.composer-bar > * {
+  flex: none;
+}
+
+.composer-bar > .spacer {
+  flex: 1;
+}
+
+.composer-bar > .menu-root:has(.model-name) {
   flex: 0 1 auto;
 }
 
@@ -280,8 +288,18 @@
   font-size: var(--small);
 }
 
-@media (max-width: 939px) {
+@container (max-width: 579px) {
   .usage-root {
     display: none;
+  }
+}
+
+@container (max-width: 439px) {
+  .effort-name .quiet {
+    display: none;
+  }
+
+  .composer-bar .chip {
+    padding-inline: 6px;
   }
 }

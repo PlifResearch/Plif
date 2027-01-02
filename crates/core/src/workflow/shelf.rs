@@ -238,6 +238,20 @@ pub(super) fn remember_kept(plif_home: &Path, repo: &Repo, kept: &[String]) {
     let _ = plif_tools::create_private_dir(&project).and_then(|()| std::fs::write(&path, lines));
 }
 
+pub(super) fn copies(plif_home: &Path, repo: &Repo) -> Vec<(PathBuf, Copy)> {
+    std::fs::read_dir(project_folder(plif_home, repo))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path())
+        .flat_map(|folder| {
+            records(&folder)
+                .into_iter()
+                .map(move |copy| (folder.join(&copy.agent), copy))
+        })
+        .collect()
+}
+
 fn records(folder: &Path) -> Vec<Copy> {
     let mut copies: Vec<Copy> = std::fs::read_dir(folder)
         .into_iter()

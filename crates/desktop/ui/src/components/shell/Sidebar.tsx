@@ -5,7 +5,6 @@ import { useAppState, useStore } from '../context'
 import { Icon } from '../icons/Icon'
 import { dragHandlers } from './drag'
 import { ProjectNode } from './ProjectNode'
-import { SidebarToggle } from './SidebarToggle'
 
 export function Sidebar({ mac }: { mac: boolean }) {
   const store = useStore()
@@ -15,7 +14,7 @@ export function Sidebar({ mac }: { mac: boolean }) {
   return (
     <nav className="sidebar" aria-label={t.sidebar.label}>
       <div className={mac ? 'bar mac' : 'bar'} {...dragHandlers(store.bridge)}>
-        <SidebarToggle />
+        <span className="brand">{t.appName}</span>
       </div>
       <div className="side-actions">
         <button type="button" className="side-row" aria-current={view === 'chat' && activeId === null} onClick={() => store.newChat()}>
@@ -32,7 +31,7 @@ export function Sidebar({ mac }: { mac: boolean }) {
         </button>
       </div>
       <div className="side-list">
-        <h2 className="section-label">{t.sidebar.projects}</h2>
+        <h2 className="visually-hidden">{t.sidebar.projects}</h2>
         {entries.length === 0 && <p className="side-empty">{t.sidebar.empty}</p>}
         <ul>
           {entries.map((project) => (
@@ -44,10 +43,12 @@ export function Sidebar({ mac }: { mac: boolean }) {
           ))}
         </ul>
       </div>
-      <button type="button" className="side-row side-foot" onClick={() => store.setOverlay('settings')}>
-        <Icon name="settings" />
-        {t.sidebar.settings}
-      </button>
+      <div className="side-foot">
+        <button type="button" className="side-row" onClick={() => store.setOverlay('settings')}>
+          <Icon name="settings" />
+          {t.sidebar.settings}
+        </button>
+      </div>
     </nav>
   )
 }

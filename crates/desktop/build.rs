@@ -24,6 +24,8 @@ const COMMANDS: &[&str] = &[
     "answer_approval",
     "answer_interaction",
     "search_files",
+    "list_branches",
+    "branch_changes",
     "help_topic",
     "get_preferences",
     "set_preferences",
