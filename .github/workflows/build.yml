@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -70,3 +71,54 @@ jobs:
       - name: Test desktop
         working-directory: crates/desktop
         run: cargo test --no-fail-fast
+
+  cli-release:
+    name: cli (${{ matrix.asset }})
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: workspace
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: plif-linux-x86_64.tar.gz
+          - os: macos-latest
+            asset: plif-macos-arm64.tar.gz
+          - os: windows-latest
+            asset: plif-windows-x86_64.zip
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build the CLI
+        run: cargo build --release -p plif-cli
+      - name: Package
+        if: runner.os != 'Windows'
+        run: tar -czf "${{ matrix.asset }}" -C target/release plif
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path target/release/plif.exe -DestinationPath "${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error
+
+  cli-publish:
+    name: publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: cli-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Plif $GITHUB_REF_NAME" --generate-notes
