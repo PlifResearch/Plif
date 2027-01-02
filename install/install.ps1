@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $Repo = if ($env:PLIF_REPO) { $env:PLIF_REPO } else { 'PlifResearch/Plif' }
-$Version = if ($env:PLIF_VERSION) { $env:PLIF_VERSION } else { 'latest' }
+$Version = if ($env:PLIF_VERSION) { $env:PLIF_VERSION } else { 'v0.1.0' }
 $InstallDir = if ($env:PLIF_INSTALL_DIR) { $env:PLIF_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'Programs\Plif' }
 $BinDir = Join-Path $InstallDir 'bin'
 $Headers = @{ 'User-Agent' = 'plif-installer' }

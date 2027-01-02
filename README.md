@@ -10,7 +10,7 @@ A Plif é um agente de programação para o terminal. Ela lê o seu projeto, edi
 
 ## Instalação
 
-O instalador identifica o sistema e a arquitetura, baixa a versão mais recente da release, instala o `plif` e o coloca no PATH. Não precisa de Rust nem de permissão de administrador.
+O instalador identifica o sistema e a arquitetura, baixa a release [v0.1.0](https://github.com/PlifResearch/Plif/releases/tag/v0.1.0), instala o `plif` e o coloca no PATH. Para outra versão, defina `PLIF_VERSION`, por exemplo `PLIF_VERSION=v0.2.0`, ou `latest` para a mais recente. Não precisa de Rust nem de permissão de administrador.
 
 macOS com Apple Silicon e Linux x86_64:
 

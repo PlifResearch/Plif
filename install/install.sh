@@ -2,7 +2,7 @@
 set -eu
 
 REPO="${PLIF_REPO:-PlifResearch/Plif}"
-VERSION="${PLIF_VERSION:-latest}"
+VERSION="${PLIF_VERSION:-v0.1.0}"
 INSTALL_DIR="${PLIF_INSTALL_DIR:-$HOME/.local/share/plif}"
 BIN_DIR="${PLIF_BIN_DIR:-$HOME/.local/bin}"
 ACTION=install
